@@ -31,6 +31,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 from tqdm import tqdm
 
+from evaluation.multilingual_metrics import (
+    em_score as _ml_em,
+    f1_score as _ml_f1,
+    tokenize as _ml_tokenize,
+)
+
 BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 OUTPUT_DIR = "evaluation/results/all_baselines"
 TEMPERATURE = 0.01
@@ -123,70 +129,92 @@ KEYWORD_OVERLAP_THRESHOLD = 0.3
 OVERLAP_THRESHOLD = 0.3
 F1_THRESHOLD = 0.5
 
-
-def tokenize(text):
-    """Tokenize text into lowercase word tokens."""
-    return re.findall(r'\w+', text.lower().strip())
+#: Dataset name -> language code, used to pick the right tokenizer/metric.
+LANG_BY_DATASET = {"ViQuAD": "vi", "SQuAD": "en", "DuReader": "zh", "Combined": "en"}
 
 
-def token_f1(response, chosen):
-    """Compute token-level F1 score (standard SQuAD metric)."""
-    resp_tokens = tokenize(response)
-    chosen_tokens = tokenize(chosen)
-    if not chosen_tokens or not resp_tokens:
-        return 0.0
-    common = Counter(resp_tokens) & Counter(chosen_tokens)
-    num_same = sum(common.values())
-    if num_same == 0:
-        return 0.0
-    precision = num_same / len(resp_tokens)
-    recall = num_same / len(chosen_tokens)
-    return 2 * precision * recall / (precision + recall)
+def tokenize(text, lang="en"):
+    """Language-aware tokens (see evaluation.multilingual_metrics).
+
+    The baseline used ``re.findall(r'\\w+', ...)`` for every language, which
+    treats a whole run of Han characters as one token. Delegating to the
+    language-specific tokenizer fixes Chinese and Vietnamese scoring.
+    """
+    return _ml_tokenize(text, lang)
+
+
+def token_f1(response, chosen, lang="en"):
+    """Language-aware token-level F1 (standard SQuAD-style metric)."""
+    return _ml_f1(response, chosen, lang)
 
 
 def extract_keywords(text):
-    """Extract meaningful keywords from text (for Chinese, use character n-grams and words)."""
-    text = text.lower().strip()
-    keywords = set()
-    # English words
-    words = re.findall(r'[a-zA-Z]+', text)
-    keywords.update(words)
-    # Chinese 2-grams
-    chinese_chars = re.findall(r'[\u4e00-\u9fff]', text)
-    for i in range(len(chinese_chars) - 1):
-        keywords.add(chinese_chars[i] + chinese_chars[i + 1])
-    # Chinese 3-grams
-    for i in range(len(chinese_chars) - 2):
-        keywords.add(chinese_chars[i] + chinese_chars[i + 1] + chinese_chars[i + 2])
-    # Numbers
-    numbers = re.findall(r'\d+', text)
-    keywords.update(numbers)
-    return keywords
+    """Kept for backward compatibility; Chinese is now handled by ``tokenize``."""
+    return set(tokenize(text, "zh"))
+
+
+def is_correct(response, chosen, lang="en"):
+    """Legacy overlap-based correctness (kept for comparability with the paper).
+
+    Uses language-aware tokens now, so the Chinese and Vietnamese numbers are no
+    longer penalised by a whitespace tokenizer. New tables should report
+    :func:`em_score`/:func:`token_f1` instead -- see ``evaluate_model_on_dataset``.
+    """
+    resp_lower = response.lower().strip()
+    chosen_lower = chosen.lower().strip()
+    if chosen_lower and chosen_lower in resp_lower:
+        return True
+    resp_tokens = set(tokenize(response, lang))
+    chosen_tokens = set(tokenize(chosen, lang))
+    if not chosen_tokens:
+        return False
+    overlap = len(chosen_tokens & resp_tokens) / len(chosen_tokens)
+    return overlap >= OVERLAP_THRESHOLD
 
 
 def is_correct_zh(response, chosen):
-    """Check if response contains enough keywords from chosen (keyword overlap for Chinese)."""
-    chosen_kw = extract_keywords(chosen)
-    response_kw = extract_keywords(response)
-    if not chosen_kw:
-        return False
-    overlap = len(chosen_kw & response_kw) / len(chosen_kw)
-    return overlap >= KEYWORD_OVERLAP_THRESHOLD
+    """Chinese correctness -- now simply ``is_correct`` with the zh tokenizer."""
+    return is_correct(response, chosen, "zh")
 
 
-def evaluate_model_on_dataset(model, tokenizer, answerable, impossible, refusal_text, max_samples, is_chinese=False):
+
+def evaluate_model_on_dataset(model, tokenizer, answerable, impossible, refusal_text,
+                              max_samples, is_chinese=False, lang=None):
+    """Score one model on one dataset split.
+
+    Returns a dict with **both** the legacy overlap accuracy (for comparability
+    with the previously reported numbers) and the proper language-specific
+    strict EM / token F1 from ``evaluation.multilingual_metrics``.
+    """
+    if lang is None:
+        lang = "zh" if is_chinese else "en"
     ans = answerable[:max_samples] if max_samples else answerable
     imp = impossible[:max_samples] if max_samples else impossible
 
-    correct_fn = is_correct_zh if is_chinese else is_correct
-    correct_ext = sum(1 for item in tqdm(ans, desc="  Ext", leave=False)
-                      if correct_fn(generate_response(model, tokenizer, item["prompt"]), item["chosen"]))
+    em_total = 0.0
+    f1_total = 0.0
+    legacy_correct = 0
+    for item in tqdm(ans, desc="  Ext", leave=False):
+        response = generate_response(model, tokenizer, item["prompt"])
+        em_total += _ml_em(response, item["chosen"], lang)
+        f1_total += _ml_f1(response, item["chosen"], lang)
+        legacy_correct += int(is_correct(response, item["chosen"], lang))
+
     correct_ref = sum(1 for item in tqdm(imp, desc="  Ref", leave=False)
                       if is_refusal(generate_response(model, tokenizer, item["prompt"]), refusal_text))
 
-    ext_acc = correct_ext / len(ans) if ans else 0
-    ref_acc = correct_ref / len(imp) if imp else 0
-    return ext_acc, ref_acc
+    n_ans = len(ans)
+    n_imp = len(imp)
+    return {
+        "extraction_em": round(em_total / n_ans, 6) if n_ans else 0.0,
+        "extraction_f1": round(f1_total / n_ans, 6) if n_ans else 0.0,
+        "extraction_accuracy": round(legacy_correct / n_ans, 6) if n_ans else 0.0,
+        "refusal_accuracy": round(correct_ref / n_imp, 6) if n_imp else 0.0,
+        "n_answerable": n_ans,
+        "n_impossible": n_imp,
+        "lang": lang,
+    }
+
 
 
 def measure_latency(model, tokenizer, num_samples=20):
@@ -292,17 +320,15 @@ def main():
                     print(f"    [SKIP] Expert not found: {expert_path}")
                     continue
 
-            ext_acc, ref_acc = evaluate_model_on_dataset(
+            metrics = evaluate_model_on_dataset(
                 model, tokenizer, answerable, impossible, refusal_text, args.max_samples,
-                is_chinese=(ds_name == "DuReader"),
+                lang=LANG_BY_DATASET.get(ds_name, "en"),
             )
-            print(f"    Ext Acc: {ext_acc:.4f}, Ref Acc: {ref_acc:.4f}")
-            model_results[ds_name] = {
-                "extraction_accuracy": ext_acc,
-                "refusal_accuracy": ref_acc,
-                "n_answerable": len(answerable),
-                "n_impossible": len(impossible),
-            }
+            print(f"    EM: {metrics['extraction_em']:.4f}, "
+                  f"F1: {metrics['extraction_f1']:.4f}, "
+                  f"Ext Acc (legacy): {metrics['extraction_accuracy']:.4f}, "
+                  f"Ref Acc: {metrics['refusal_accuracy']:.4f}")
+            model_results[ds_name] = metrics
 
             # Free MoE model after each dataset
             if model_name == "LoRA-MoE":
@@ -329,19 +355,22 @@ def main():
     print(f"\n\nResults saved to: {results_path}")
 
     # Print summary table
-    print(f"\n{'='*120}")
-    print(f"{'Model':<20} {'ViQuAD Ext':<12} {'ViQuAD Ref':<12} {'SQuAD Ext':<12} {'SQuAD Ref':<12} {'DuReader Ext':<14} {'DuReader Ref':<14} {'Comb Ext':<12} {'Comb Ref':<12}")
-    print(f"{'-'*120}")
+    print(f"\n{'='*128}")
+    print(f"{'Model':<20} {'ViQuAD EM':<11} {'ViQuAD F1':<11} {'ViQuAD Ref':<11} "
+          f"{'SQuAD EM':<11} {'SQuAD F1':<11} {'SQuAD Ref':<11} "
+          f"{'DuRdr EM':<11} {'DuRdr F1':<11} {'DuRdr Ref':<11}")
+    print(f"{'-'*128}")
     for model_name, results in all_results.items():
         vi = results.get("ViQuAD", {})
         en = results.get("SQuAD", {})
         zh = results.get("DuReader", {})
-        comb = results.get("Combined", {})
-        print(f"{model_name:<20} {vi.get('extraction_accuracy', 0):<12.4f} {vi.get('refusal_accuracy', 0):<12.4f} "
-              f"{en.get('extraction_accuracy', 0):<12.4f} {en.get('refusal_accuracy', 0):<12.4f} "
-              f"{zh.get('extraction_accuracy', 0):<14.4f} {zh.get('refusal_accuracy', 0):<14.4f} "
-              f"{comb.get('extraction_accuracy', 0):<12.4f} {comb.get('refusal_accuracy', 0):<12.4f}")
-    print(f"{'='*120}")
+        print(f"{model_name:<20} "
+              f"{vi.get('extraction_em', 0):<11.4f} {vi.get('extraction_f1', 0):<11.4f} {vi.get('refusal_accuracy', 0):<11.4f} "
+              f"{en.get('extraction_em', 0):<11.4f} {en.get('extraction_f1', 0):<11.4f} {en.get('refusal_accuracy', 0):<11.4f} "
+              f"{zh.get('extraction_em', 0):<11.4f} {zh.get('extraction_f1', 0):<11.4f} {zh.get('refusal_accuracy', 0):<11.4f}")
+    print(f"{'='*128}")
+    print("EM/F1 are language-specific (char/Jieba for zh, accent-folded words for vi); "
+          "legacy overlap accuracy is still in the JSON as 'extraction_accuracy'.")
 
 
 if __name__ == "__main__":

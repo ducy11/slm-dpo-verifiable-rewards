@@ -26,6 +26,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import DPOTrainer, DPOConfig
 from trl.trainer.dpo_trainer import _tokenize
 from peft import LoraConfig, get_peft_model
+from src.lang_balancing import LanguageBalancedSampler
+from src.lora_config import build_lora_config, describe_lora_config
 from src.utils import read_records, set_global_seed
 torch.cuda.empty_cache()
 
@@ -35,11 +37,16 @@ def load_config(config_path: str) -> Dict[str, Any]:
         return yaml.safe_load(f)
 
 
-def load_preference_dataset(data_path: str, split_name: str = "train") -> Optional[Dataset]:
+def load_preference_dataset(
+    data_path: str, split_name: str = "train", keep_lang: bool = False
+) -> Optional[Dataset]:
     """Load DPO preference pairs from a JSON/JSONL file into a HuggingFace Dataset.
 
     Supports both ``.json`` (JSON array) and ``.jsonl`` (one record per line).
     Returns None if the file does not exist (e.g. no validation/test split).
+
+    ``keep_lang`` adds a ``lang`` column (from ``lang`` or ``source_dataset``),
+    which is what the language-balanced sampler keys on.
     """
     if not data_path or not os.path.exists(data_path):
         print(f"[{split_name}] No data file found at '{data_path}' -> skipping.")
@@ -52,15 +59,47 @@ def load_preference_dataset(data_path: str, split_name: str = "train") -> Option
         return None
 
     # DPOTrainer expects columns: prompt, chosen, rejected
-    data = {"prompt": [], "chosen": [], "rejected": []}
+    data: Dict[str, list] = {"prompt": [], "chosen": [], "rejected": []}
+    if keep_lang:
+        data["lang"] = []
+        from src.moe_router import SOURCE_TO_LANG
+
     for pair in pairs:
         data["prompt"].append(pair["prompt"])
         data["chosen"].append(pair["chosen"])
         data["rejected"].append(pair["rejected"])
+        if keep_lang:
+            lang = pair.get("lang") or SOURCE_TO_LANG.get(
+                pair.get("source_dataset", ""), "en"
+            )
+            data["lang"].append(lang)
 
     ds = Dataset.from_dict(data)
     print(f"[{split_name}] Loaded {len(ds)} preference pairs from '{data_path}'.")
     return ds
+
+
+class LangBalancedDPOTrainer(DPOTrainer):
+    """``DPOTrainer`` whose batches interleave languages.
+
+    The combined multilingual set is dominated by English, so a uniform random
+    sampler hands the optimiser English-heavy batches and lets them overpower
+    the Vietnamese/Chinese gradients. Overriding ``_get_train_sampler`` with a
+    :class:`~src.lang_balancing.LanguageBalancedSampler` guarantees every batch
+    draws from several languages instead. No-op when no ``lang`` column is given.
+    """
+
+    def __init__(self, *args, lang_labels: Optional[list] = None,
+                 sampler_seed: int = 0, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._lang_labels = list(lang_labels) if lang_labels else None
+        self._sampler_seed = int(sampler_seed)
+
+    def _get_train_sampler(self):
+        if not self._lang_labels:
+            return super()._get_train_sampler()
+        return LanguageBalancedSampler(self._lang_labels, seed=self._sampler_seed)
+
 
 
 def build_dpo_config(cfg: Dict[str, Any]) -> DPOConfig:
@@ -149,7 +188,12 @@ def train(config_path: str):
     val_path = d.get("validation_data_path")
     test_path = d.get("test_data_path")
 
-    train_dataset = load_preference_dataset(train_path, "train")
+    # Language-balanced batching (see src/lang_balancing.py). Opt-in via
+    # training.balanced_sampler so the single-language runs are unaffected.
+    use_balanced_sampler = bool(t_cfg.get("balanced_sampler", False))
+    train_dataset = load_preference_dataset(
+        train_path, "train", keep_lang=use_balanced_sampler
+    )
     val_dataset = load_preference_dataset(val_path, "validation")
     test_dataset = load_preference_dataset(test_path, "test")
     eval_dataset = val_dataset
@@ -160,15 +204,21 @@ def train(config_path: str):
             f"Run `python -m scripts.generate_dpo_pairs` first."
         )
 
-    # ---- 5. LoRA ----
-    peft_config = LoraConfig(
-        r=16,
-        lora_alpha=32,
-        lora_dropout=0.05,
-        bias="none",
-        task_type="CAUSAL_LM",
-        target_modules="all-linear",
+    # ---- 5. LoRA (config-driven; see src/lora_config.py) ----
+    # Defaults reproduce the baseline (r=16, alpha=32, all-linear); a "lora:"
+    # block in the YAML can scale capacity or restrict target modules, and the
+    # resolved modules are recorded so a table can state them.
+    lora_cfg = cfg.get("lora", {}) or {}
+    peft_config = build_lora_config(
+        rank=int(lora_cfg.get("rank", 16)),
+        alpha=lora_cfg.get("alpha"),
+        scale=lora_cfg.get("scale"),
+        preset=lora_cfg.get("preset"),
+        dropout=float(lora_cfg.get("dropout", 0.05)),
+        target_modules=lora_cfg.get("target_modules", "all-linear"),
+        include_mlp=bool(lora_cfg.get("include_mlp", True)),
     )
+    print(f"[LoRA] {describe_lora_config(peft_config)}")
 
     # ---- 6. Build DPO trainer ----
     dpo_config = build_dpo_config(cfg)
@@ -176,7 +226,14 @@ def train(config_path: str):
     # Pass eval_dataset=None when eval_strategy="no" to avoid OOM during eval
     use_eval_dataset = eval_dataset if dpo_config.eval_strategy != "no" else None
 
-    trainer = DPOTrainer(
+    lang_labels = None
+    if use_balanced_sampler and train_dataset is not None and "lang" in train_dataset.column_names:
+        lang_labels = list(train_dataset["lang"])
+        from collections import Counter
+        print(f"[lang-balance] sampler over {dict(Counter(lang_labels))}")
+
+    trainer_cls = LangBalancedDPOTrainer if lang_labels else DPOTrainer
+    trainer = trainer_cls(
         model=model,
         ref_model=None,
         peft_config=peft_config,
@@ -184,6 +241,8 @@ def train(config_path: str):
         train_dataset=train_dataset,
         eval_dataset=use_eval_dataset,
         tokenizer=tokenizer,
+        **({"lang_labels": lang_labels, "sampler_seed": int(t_cfg.get("seed", 42))}
+           if lang_labels else {}),
     )
 
     # ---- 7. Tokenize test dataset thủ công ----
