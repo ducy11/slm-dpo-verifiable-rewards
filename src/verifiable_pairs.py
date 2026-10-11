@@ -37,6 +37,7 @@ import math
 from typing import Any, Dict, List, Optional, Sequence
 
 from src.grounded_reward import GroundedRewardScorer
+from src.context_verifier import ContextGroundingVerifier
 
 
 def disagreement(confidence: float, reward: float) -> float:
@@ -134,6 +135,103 @@ def build_pair(
         "candidate_rewards": [round(c["reward"], 4) for c in scored],
         "candidate_confidences": [round(c["confidence"], 4) for c in scored],
     }
+
+
+def build_pair_context_grounded(
+    candidates: Sequence[Dict[str, Any]],
+    context: str,
+    question: str,
+    lang: str = "en",
+    is_impossible: bool = False,
+    gold_response: Optional[str] = None,
+    verifier: Optional[ContextGroundingVerifier] = None,
+    min_margin: float = 0.1,
+    keep_degenerate: bool = False,
+    gold_prefilter: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Build a DPO pair whose reward is **context grounding**, not gold overlap.
+
+    Differences from :func:`build_pair`:
+
+    * the reward comes from :class:`~src.context_verifier.ContextGroundingVerifier`
+      and depends only on ``(response, context, question)`` -- never on the gold
+      answer;
+    * ``chosen`` is the candidate with the **highest grounding**, not the gold
+      span, so the model is rewarded for evidential support rather than for
+      string-matching the reference;
+    * ``rejected`` is still the confident-wrong hard negative (max disagreement),
+      which penalises unsupported extrapolation.
+
+    ``gold_response`` is used **only** as an optional supervisory pre-filter
+    (``gold_prefilter=True``): a pair whose chosen candidate is less grounded than
+    the gold answer is flagged ``is_degenerate`` and dropped. The gold answer is
+    never part of the reward, and the returned record records
+    ``gold_used_for_reward=False`` so this is auditable.
+    """
+    verifier = verifier or ContextGroundingVerifier()
+
+    scored: List[Dict[str, Any]] = []
+    for cand in candidates:
+        text = (cand.get("text") or "").strip()
+        if not text:
+            continue
+        detail = verifier.score(text, context, question, lang, is_impossible)
+        conf = confidence_from_logprob(cand.get("mean_logprob", -6.0))
+        scored.append({
+            "text": text,
+            "reward": detail["total"],
+            "support": detail["support"],
+            "unsupported_rate": detail["unsupported_rate"],
+            "confidence": conf,
+            "disagreement": disagreement(conf, detail["total"]),
+            "is_refusal": detail["is_refusal"],
+        })
+    if not scored:
+        return None
+
+    chosen = max(scored, key=lambda c: (c["reward"], c["confidence"]))
+    others = [c for c in scored if c is not chosen]
+    eligible = [c for c in others if chosen["reward"] - c["reward"] >= min_margin]
+
+    is_degenerate = False
+    if eligible:
+        rejected = max(eligible, key=lambda c: (c["disagreement"], -c["reward"]))
+    else:
+        is_degenerate = True
+        if not others:
+            return None
+        rejected = min(others, key=lambda c: (c["reward"], -c["disagreement"]))
+        if not keep_degenerate:
+            return None
+
+    record: Dict[str, Any] = {
+        "chosen": chosen["text"],
+        "rejected": rejected["text"],
+        "chosen_score": round(chosen["reward"], 4),
+        "rejected_score": round(rejected["reward"], 4),
+        "reward_margin": round(chosen["reward"] - rejected["reward"], 4),
+        "reward_source": "context_grounding",
+        "gold_used_for_reward": False,
+        "chosen_support": round(chosen["support"], 4),
+        "rejected_unsupported_rate": round(rejected["unsupported_rate"], 4),
+        "rejected_confidence": round(rejected["confidence"], 4),
+        "rejected_disagreement": round(rejected["disagreement"], 4),
+        "rejected_is_refusal": bool(rejected["is_refusal"]),
+        "is_degenerate": bool(is_degenerate),
+        "n_candidates": len(scored),
+        "candidate_rewards": [round(c["reward"], 4) for c in scored],
+        "candidate_confidences": [round(c["confidence"], 4) for c in scored],
+    }
+
+    if gold_response is not None:
+        gold_detail = verifier.score(gold_response, context, question, lang, is_impossible)
+        record["gold_grounding"] = round(gold_detail["total"], 4)
+        # Supervisory pre-filter only: never enters the reward above.
+        if gold_prefilter and chosen["reward"] < gold_detail["total"] - 1e-9:
+            record["is_degenerate"] = True
+            if not keep_degenerate:
+                return None
+    return record
 
 
 def summarise(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
