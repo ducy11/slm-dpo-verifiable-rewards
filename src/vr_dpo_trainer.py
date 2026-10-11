@@ -49,14 +49,18 @@ from trl import DPOTrainer
 
 from src.utils import read_records
 
-WeightMode = Literal["none", "linear", "sqrt", "shifted", "sigmoid"]
+WeightMode = Literal["none", "linear", "sqrt", "shifted", "sigmoid", "power"]
 
 #: Column carrying the per-sample verifiable reward margin.
 MARGIN_COLUMN = "reward_margin"
 
+#: Column carrying the per-sample language (for per-language loss scaling).
+LANG_COLUMN = "lang"
+
 
 def _raw_margin_weights(
     m: torch.Tensor, mode: WeightMode, w_min: float, temperature: float,
+    gamma: float = 1.0,
 ) -> torch.Tensor:
     """``f(margin)`` before any normalisation.
 
@@ -67,6 +71,10 @@ def _raw_margin_weights(
                     the dominance of very large margins)
         shifted  -> w = clamp(margin - w_min, min=0)      (hard threshold)
         sigmoid  -> w = sigmoid((margin - w_min) / temperature)
+        power    -> w = clamp(margin, min=w_min) ** gamma
+
+    ``gamma`` is the margin-scaling exponent used by ``power`` (and by the
+    Pareto sweep over the margin strength); ``gamma=1`` reproduces ``linear``.
     """
     if mode == "none":
         return torch.ones_like(m)
@@ -78,6 +86,8 @@ def _raw_margin_weights(
         return (m - w_min).clamp(min=0.0)
     if mode == "sigmoid":
         return torch.sigmoid((m - w_min) / max(temperature, 1e-6))
+    if mode == "power":
+        return m.clamp(min=w_min) ** float(gamma)
     raise ValueError(f"Unknown margin_weight_mode: {mode!r}")
 
 
@@ -86,6 +96,7 @@ def weight_normaliser(
     mode: WeightMode = "linear",
     w_min: float = 0.0,
     temperature: float = 0.2,
+    gamma: float = 1.0,
 ) -> float:
     """Dataset-level mean of ``f(margin)``: the divisor that makes ``E[w] == 1``.
 
@@ -103,7 +114,7 @@ def weight_normaliser(
     m = torch.as_tensor(list(margins), dtype=torch.float32)
     if m.numel() == 0:
         return 1.0
-    w = _raw_margin_weights(m, mode, w_min, temperature)
+    w = _raw_margin_weights(m, mode, w_min, temperature, gamma)
     total = float(w.sum())
     if total <= 1e-12:
         return 1.0
@@ -117,6 +128,7 @@ def compute_weights(
     temperature: float = 0.2,
     device: Optional[torch.device] = None,
     normalise_by: Optional[float] = None,
+    gamma: float = 1.0,
 ) -> torch.Tensor:
     """Turn reward margins into per-sample weights with mean 1.
 
@@ -136,7 +148,7 @@ def compute_weights(
     if m.numel() == 0:
         return m
 
-    w = _raw_margin_weights(m, mode, w_min, temperature)
+    w = _raw_margin_weights(m, mode, w_min, temperature, gamma)
 
     total = w.sum()
     if float(total) <= 1e-12:
@@ -147,13 +159,20 @@ def compute_weights(
 
 
 def load_vr_preference_dataset(
-    data_path: str, split_name: str = "train", drop_degenerate: bool = True
+    data_path: str,
+    split_name: str = "train",
+    drop_degenerate: bool = True,
+    keep_lang: bool = False,
 ) -> Optional[Dataset]:
     """Load verifiable-reward DPO pairs, keeping ``reward_margin`` as a column.
 
     The margin column survives TRL's ``.map(_tokenize)`` (no ``remove_columns``)
     and is passed through ``DPODataCollatorWithPadding`` as a plain list, so it
     reaches ``get_batch_loss_metrics`` aligned with the batch.
+
+    ``keep_lang`` additionally carries a ``lang`` column (from ``lang`` or
+    ``source_dataset``) so :class:`VRDPOTrainer` can apply per-language loss
+    scaling when a train file mixes languages.
     """
     if not data_path:
         return None
@@ -169,6 +188,9 @@ def load_vr_preference_dataset(
     data: Dict[str, List[Any]] = {
         "prompt": [], "chosen": [], "rejected": [], MARGIN_COLUMN: [],
     }
+    if keep_lang:
+        from src.moe_router import SOURCE_TO_LANG
+        data[LANG_COLUMN] = []
     n_dropped = 0
     for p in pairs:
         if drop_degenerate and p.get("is_degenerate"):
@@ -180,6 +202,10 @@ def load_vr_preference_dataset(
         data[MARGIN_COLUMN].append(
             float(p.get(MARGIN_COLUMN, p.get("chosen_score", 1.0) - p.get("rejected_score", 0.0)))
         )
+        if keep_lang:
+            data[LANG_COLUMN].append(
+                p.get("lang") or SOURCE_TO_LANG.get(p.get("source_dataset", ""), "en")
+            )
 
     if not data["prompt"]:
         print(f"[{split_name}] All {n_dropped} pairs degenerate -> skipping.")
@@ -384,15 +410,21 @@ class VRDPOTrainer(DPOTrainer):
         margin_weight_mode: WeightMode = "linear",
         margin_w_min: float = 0.0,
         margin_temperature: float = 0.2,
+        margin_gamma: float = 1.0,
         margin_normaliser: Optional[float] = None,
         ref_logps_cache_dir: Optional[str] = None,
         ref_logps_cache_data_id: Optional[str] = None,
+        lang_loss_scales: Optional[Dict[str, float]] = None,
+        gradient_balancer: Optional[Any] = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self.margin_weight_mode = margin_weight_mode
         self.margin_w_min = margin_w_min
         self.margin_temperature = margin_temperature
+        #: Exponent applied to the margin under ``margin_weight_mode="power"``;
+        #: the margin-strength axis of the Pareto sweep (see scripts/pareto_sweep.py).
+        self.margin_gamma = float(margin_gamma)
         #: Dataset-level mean of ``f(margin)`` from ``weight_normaliser``. When
         #: set, weights no longer depend on batch composition, which is what makes
         #: the mechanism survive ``per_device_train_batch_size=1``.
@@ -407,6 +439,20 @@ class VRDPOTrainer(DPOTrainer):
         #: ``Dataset.map`` tokenization, so it cannot key a cache.
         self.ref_logps_cache_data_id = ref_logps_cache_data_id
         self._ref_logps_cache_used = False
+        #: Dataset-level per-language loss multipliers from
+        #: ``src.lang_balancing.inverse_frequency_weights``. Mean 1 over samples,
+        #: so relative re-balancing does not change the effective LR.
+        self.lang_loss_scales = dict(lang_loss_scales) if lang_loss_scales else None
+        #: Optional dynamic gradient balancer (PCGrad/GradNorm) for the
+        #: margin-DPO vs NLL-anchor conflict, see ``src/gradient_balancing.py``.
+        self.gradient_balancer = gradient_balancer
+
+    def _extract_langs(self, batch: Dict[str, Any]) -> Optional[List[str]]:
+        """Pop the language column so downstream TRL code never sees it."""
+        raw = batch.pop(LANG_COLUMN, None)
+        if raw is None:
+            return None
+        return [str(x) for x in raw]
 
     # -- reference log-probs cache ------------------------------------------
     def _ref_logps_cache_target(self) -> Tuple[Optional[str], Optional[Dict[str, Any]]]:
@@ -517,6 +563,7 @@ class VRDPOTrainer(DPOTrainer):
         the fact; the body is reproduced here instead.
         """
         margins = self._extract_margins(batch)
+        langs = self._extract_langs(batch)
         metrics = {}
 
         forward_output = self.concatenated_forward(model, batch)
@@ -557,6 +604,26 @@ class VRDPOTrainer(DPOTrainer):
         )
         reward_accuracies = (chosen_rewards > rejected_rewards).float()
 
+        # ---- per-language loss scaling (Task 2) ---------------------------
+        # Applied to the per-sample losses before reduction so a high-resource
+        # language cannot dominate the gradient. The scale mapping is
+        # dataset-level (mean 1 over samples), so this re-balances languages
+        # without changing the average loss magnitude.
+        if langs is not None and self.lang_loss_scales is not None:
+            lang_scale = torch.tensor(
+                [self.lang_loss_scales.get(l, 1.0) for l in langs],
+                dtype=losses.dtype, device=losses.device,
+            )
+            if lang_scale.numel() != losses.numel():
+                raise ValueError(
+                    f"lang batch size {lang_scale.numel()} != loss batch size "
+                    f"{losses.numel()}"
+                )
+            losses = losses * lang_scale
+            metrics["lang_scale/min"] = lang_scale.min().detach().cpu()
+            metrics["lang_scale/max"] = lang_scale.max().detach().cpu()
+            metrics["lang_scale/mean"] = lang_scale.mean().detach().cpu()
+
         # ---- verifiable-reward margin weighting ---------------------------
         if margins is not None and self.margin_weight_mode != "none":
             w = compute_weights(
@@ -566,6 +633,7 @@ class VRDPOTrainer(DPOTrainer):
                 temperature=self.margin_temperature,
                 device=losses.device,
                 normalise_by=self.margin_normaliser,
+                gamma=self.margin_gamma,
             )
             if w.numel() != losses.numel():
                 # Batch/margin misalignment must never silently corrupt training.
@@ -582,9 +650,20 @@ class VRDPOTrainer(DPOTrainer):
         else:
             weighted = losses.mean()
 
-        # NLL anchor stays unweighted, matching TRL's `losses.mean() + alpha*nll`.
+        # NLL anchor: either the fixed-scalar TRL behaviour, or a dynamic
+        # balancer that re-weights the two objectives per step (see
+        # src/gradient_balancing.py). With no balancer this is exactly
+        # `losses.mean() + alpha * nll`, matching TRL.
         if self.args.rpo_alpha is not None:
-            weighted = weighted + policy_nll_loss * self.args.rpo_alpha
+            nll_term = policy_nll_loss * self.args.rpo_alpha
+            if self.gradient_balancer is not None:
+                weighted = self.gradient_balancer.combine(weighted, nll_term)
+                weights = getattr(self.gradient_balancer, "weights", None)
+                if weights:
+                    metrics["grad_balance/w_main"] = weights[0]
+                    metrics["grad_balance/w_aux"] = weights[1]
+            else:
+                weighted = weighted + nll_term
 
         prefix = "eval_" if train_eval == "eval" else ""
         metrics[f"{prefix}rewards/chosen"] = chosen_rewards.mean().cpu()
