@@ -26,7 +26,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import DPOTrainer, DPOConfig
 from trl.trainer.dpo_trainer import _tokenize
 from peft import LoraConfig, get_peft_model
-from src.utils import read_records
+from src.utils import read_records, set_global_seed
 torch.cuda.empty_cache()
 
 def load_config(config_path: str) -> Dict[str, Any]:
@@ -87,6 +87,8 @@ def build_dpo_config(cfg: Dict[str, Any]) -> DPOConfig:
         loss_type=t.get("loss_type", "sigmoid"),
         max_grad_norm=t.get("max_grad_norm", 1.0),
         seed=t.get("seed", 42),
+        data_seed=t.get("data_seed", t.get("seed", 42)),
+        full_determinism=t.get("full_determinism", False),
         report_to=t.get("report_to", "none"),
         remove_unused_columns=t.get("remove_unused_columns", False),
         max_length=d.get("max_length", 1024),
@@ -100,6 +102,13 @@ def train(config_path: str):
     cfg = load_config(config_path)
     m = cfg["model"]
     d = cfg["data"]
+
+    # ---- 0. Seed every RNG before anything else is built ----------------
+    t_cfg = cfg.get("training", {})
+    set_global_seed(
+        int(t_cfg.get("seed", 42)),
+        deterministic=bool(t_cfg.get("full_determinism", False)),
+    )
 
     # ---- 1. Load tokenizer ----
     tokenizer = AutoTokenizer.from_pretrained(
