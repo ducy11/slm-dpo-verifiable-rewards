@@ -1,0 +1,75 @@
+{
+  "device": "NVIDIA GeForce RTX 3060",
+  "device_total_memory_mb": 12287.5,
+  "batch_size": 1,
+  "max_new_tokens": 64,
+  "num_runs": 8,
+  "tau": 0.5,
+  "abstention_mode": "template",
+  "adapter_parameters": 26394624,
+  "router_parameters": 115461,
+  "trainable_parameters": 26510085,
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "prompt_source": "data/preference/dpo_test.jsonl answerable rows 0..7",
+  "peak_allocated_mb": 1089.0,
+  "peak_reserved_mb": 1132.0,
+  "max_response_tokens": 40,
+  "runs": [
+    {
+      "run": 0,
+      "peak_allocated_mb": 1082.2,
+      "peak_reserved_mb": 1130.0,
+      "response_tokens": 11,
+      "from_template": false
+    },
+    {
+      "run": 1,
+      "peak_allocated_mb": 1088.2,
+      "peak_reserved_mb": 1132.0,
+      "response_tokens": 5,
+      "from_template": false
+    },
+    {
+      "run": 2,
+      "peak_allocated_mb": 1089.0,
+      "peak_reserved_mb": 1132.0,
+      "response_tokens": 4,
+      "from_template": false
+    },
+    {
+      "run": 3,
+      "peak_allocated_mb": 1080.9,
+      "peak_reserved_mb": 1132.0,
+      "response_tokens": 20,
+      "from_template": false
+    },
+    {
+      "run": 4,
+      "peak_allocated_mb": 1084.3,
+      "peak_reserved_mb": 1130.0,
+      "response_tokens": 3,
+      "from_template": false
+    },
+    {
+      "run": 5,
+      "peak_allocated_mb": 1088.3,
+      "peak_reserved_mb": 1132.0,
+      "response_tokens": 5,
+      "from_template": false
+    },
+    {
+      "run": 6,
+      "peak_allocated_mb": 1082.2,
+      "peak_reserved_mb": 1130.0,
+      "response_tokens": 2,
+      "from_template": false
+    },
+    {
+      "run": 7,
+      "peak_allocated_mb": 1086.4,
+      "peak_reserved_mb": 1132.0,
+      "response_tokens": 40,
+      "from_template": false
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#   Usually these files are written by a python script from a template
+#   before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+# Pipfile.lock
+
+# UV
+#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+# uv.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+# poetry.lock
+# poetry.toml
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
+#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
+# pdm.lock
+# pdm.toml
+.pdm-python
+.pdm-build/
+
+# pixi
+#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
+# pixi.lock
+#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
+#   in the .venv directory. It is recommended not to include this directory in version control.
+.pixi
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# Redis
+*.rdb
+*.aof
+*.pid
+
+# RabbitMQ
+mnesia/
+rabbitmq/
+rabbitmq-data/
+
+# ActiveMQ
+activemq-data/
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#   and can be added to the global gitignore or merged into this file.  For a more nuclear
+#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
+# .idea/
+
+# Abstra
+#   Abstra is an AI-powered process automation framework.
+#   Ignore directories containing user credentials, local state, and settings.
+#   Learn more at https://abstra.io/docs
+.abstra/
+
+# Visual Studio Code
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
+#   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
+#   you could uncomment the following to ignore the entire vscode folder
+# .vscode/
+# Temporary file for partial code execution
+tempCodeRunnerFile.py
+
+# Ruff stuff:
+.ruff_cache/
+
+# PyPI configuration file
+.pypirc
+
+# Marimo
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+
+# Streamlit
+.streamlit/secrets.toml
+outputs/
+
+# Trained LoRA adapters + their optimizer state (hundreds of MB, regenerable
+# from scripts/run_ablation_point1.sh / scripts/run_stage1_main.sh).
+checkpoints/
+
+# Per-(arm, dataset) evaluation rows: regenerable, and the committed deliverable
+# is evaluation/results/ablation_point1_results.json, not these intermediates.
+evaluation/results/ablation_point1_cache/
+
+# Per-split router routing cache (regenerable; the committed deliverables are
+# evaluation/results/moe_end2end_eval.json and confusion_matrix_router.csv).
+evaluation/results/moe_pipeline_cache/
+
+# Intermediate copy of the Springer template without macros (regenerated by
+# scripts/make_paper_docx.py from the .docm; the final paper is committed).
+docs/paper/splnproc2510_base.docx
+
+# Springer's own template files (third-party download, needed by
+# scripts/make_paper_docx.py which points at the .docm inside it).
+Microsoft+Word+Proceedings+Template+ZIP/
+
+# DPO data backups (unfiltered)
+data/preference/*_unfiltered.jsonl
+
+# Local working artefacts of the paper revision (not deliverables): earlier
+# manuscript revisions kept for reference, the PDF text extraction used while
+# revising the draft, and a downloaded third-party reference paper with its
+# extracted figure crops.
+docs/paper/Backup/
+docs/paper/Moc-1/
+docs/paper/draft_extracted.txt
+docs/paper/2.TPO_SOICT2026_paper.pdf
+docs/paper/2.TPO_SOICT2026_paper-*.png
+
+# Copy of the Springer .docm template placed beside the paper (same third-party
+# template as the ignored Microsoft+Word+...ZIP/ directory above).
+docs/paper/splnproc2510.docm
+
+# Windows Zone.Identifier sidecar files written by WSL/PowerShell downloads.
+*:Zone.Identifier
+
+# ---------------------------------------------------------------------------
+# Public-release hygiene -- SOICT 2026 camera-ready / reproducibility artefact
+# ---------------------------------------------------------------------------
+# The four blocks below are the "never commit this" contract for the public
+# repository.  A few patterns are repeated from the generic rules above on
+# purpose: this section is meant to be auditable on its own, and a duplicate
+# entry in .gitignore is harmless.
+#
+# Reminder: .gitignore only stops *untracked* files from being added.  A path
+# that was committed before a rule existed stays tracked until it is removed
+# from the index once:
+#     git rm -r --cached <path>      # keeps the file on disk
+# `git status --ignored` then shows what is now excluded.
+
+# 1. Virtual environments and interpreter/tool caches.
+.venv/
+venv/
+__pycache__/
+*.py[codz]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 2. Model weights, LoRA adapters and optimiser state (hundreds of MB each).
+#    Regenerable with scripts/run_stage1_main.sh (three 8.8M-parameter experts),
+#    scripts/run_ablation_point1.sh (ablation arms) and
+#    scripts/train_abstention_router.py (the two-axis router).
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+*.pth
+
+# 3. Heavy raw data and run outputs.
+#    data/raw/ holds multi-MB dataset dumps rebuilt by scripts/download_squad.py,
+#    scripts/process_dureader.py and data/raw/viquad_raw/process_viquad.py;
+#    outputs/ holds training runs plus their logs.  The small evaluation
+#    deliverables live in evaluation/results/ and the canonical routing config
+#    lives in configs/moe_config.json, so neither of those is covered here.
+data/raw/
+outputs/
+wandb/
+*.log
+
+# 4. Personal progress notes (internal, not part of the artefact).
+weekly-reports/
+
+# 5. Credentials and machine-specific environment files.
+#    `.env.example` is the only dotenv file that is meant to be committed; it
+#    documents the optional variables and never contains a real value.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+netrc
+.aws/
+.kaggle/
+.hf/
+wandb/settings
+
+# 6. Local paper-revision working artefacts (same rationale as the entries in
+#    the "Local working artefacts of the paper revision" section above, extended
+#    to the files added since).  The camera-ready deliverable is
+#    docs/paper/latex/SOICT2026_Grounded_DPO_SLM.pdf plus its LaTeX source; the
+#    files below are third-party downloads or superseded drafts.
+#
+#    LaTeX twin of the Springer template ZIP already ignored near the top of the
+#    file.  docs/paper/latex/ carries the only two files the build needs
+#    (llncs.cls, splncs04.bst), so the ZIP itself is never committed.
+LaTeX2e+Proceedings+Template+ZIP/
+LaTeX2e+Proceedings+Template+ZIP.zip
+docs/LaTeX2e+Proceedings+Template+ZIP/
+docs/LaTeX2e+Proceedings+Template+ZIP.zip
+#    Earlier revisions of the manuscript, kept locally for reference only.
+docs/paper/SLM_DPO_Verifiable_Rewards_LNCS 4.5.pdf
+docs/paper/SLM_DPO_Verifiable_Rewards__v3.0.pdf
+#    Byte-identical duplicate of SOICT2026_Grounded_DPO_SLM.pdf (same MD5) that
+#    was copied aside under a former venue name.  It has no references anywhere
+#    in the repository; shipping it would duplicate the camera-ready PDF under a
+#    second conference name, so only the SOICT 2026 copy is released.
+docs/paper/latex/ICEIR2026_Grounded_DPO_SLM.pdf
+
+# 7. Manuscripts, internal reports and paper-authoring material.
+#    docs/ holds the internal progress reports, the experiment-design notes, the
+#    LNCS/Springer manuscript sources and the camera-ready PDF.  None of it is
+#    part of the published artifact: the reproduction pipeline is self-contained
+#    under src/, scripts/, configs/ and evaluation/, and the paper build needs
+#    no document from this tree, so excluding docs/ leaves the public tree
+#    complete.
+#    NOTE: docs/ is still TRACKED on the private working branches.  This rule
+#    stops it from being re-added to a published branch; it does not untrack
+#    files that are already committed (see the reminder at the top of section 6).
+docs/

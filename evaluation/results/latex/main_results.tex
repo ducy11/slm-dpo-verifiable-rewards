@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison of different training strategies on multilingual DPO.
+Ext.~Acc.~=~Extraction Accuracy (substring or token overlap $\geq$ 0.3),
+Ref.~Acc.~=~Refusal Accuracy, Lat~=~Inference Latency (ms/sample).
+Best results in \textbf{bold}.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{l|cc|cc|cc|cc|c}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\textbf{ViQuAD (Vi)}} & \multicolumn{2}{c|}{\textbf{SQuAD (En)}} & \multicolumn{2}{c|}{\textbf{DuReader (Zh)}} & \multicolumn{2}{c|}{\textbf{Combined}} & \multirow{2}{*}{\textbf{Lat(ms)}} \\
+& Ext.~Acc. & Ref.~Acc. & Ext.~Acc. & Ref.~Acc. & Ext.~Acc. & Ref.~Acc. & Ext.~Acc. & Ref.~Acc. & \\
+\midrule
+Base SLM & \textbf{0.72} & 0.00 & 0.86 & 0.24 & \textbf{0.10} & 0.48 & \textbf{0.80} & 0.24 & 1271 \\
+DPO Vi-Only & 0.38 & \textbf{0.10} & 0.86 & 0.28 & 0.08 & 0.54 & 0.64 & 0.22 & 1240 \\
+DPO En-Only & 0.46 & \textbf{0.10} & 0.58 & \textbf{0.46} & 0.08 & 0.56 & 0.56 & \textbf{0.34} & 1311 \\
+DPO Zh-Only & 0.56 & 0.06 & 0.86 & 0.28 & \textbf{0.10} & \textbf{0.60} & 0.76 & 0.24 & 1209 \\
+Continual FT & 0.36 & \textbf{0.10} & \textbf{0.88} & 0.34 & 0.08 & 0.58 & 0.64 & 0.18 & \textbf{1194} \\
+Joint Training & 0.36 & \textbf{0.10} & 0.58 & 0.42 & 0.06 & 0.54 & 0.58 & 0.32 & 1197 \\
+\midrule
+\textbf{LoRA-MoE (Ours)} & 0.38 & \textbf{0.10} & 0.58 & \textbf{0.46} & \textbf{0.10} & \textbf{0.60} & 0.64 & 0.22 & -- \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

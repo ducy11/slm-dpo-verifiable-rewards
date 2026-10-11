@@ -1,0 +1,55 @@
+# -------------------------------
+# Model & Tokenizer
+# -------------------------------
+model:
+  model_name_or_path: "Qwen/Qwen2.5-0.5B-Instruct"
+  ref_model_name_or_path: null
+  trust_remote_code: true
+  torch_dtype: "bfloat16"
+
+# -------------------------------
+# Data (SQuAD 2.0 - English)
+# -------------------------------
+data:
+  raw_data_path: "data/raw/squad_triplets.jsonl"
+  preference_data_path: "data/preference/squad_dpo_pairs.jsonl"
+  train_data_path: "data/preference/squad_dpo_train.jsonl"
+  validation_data_path: "data/preference/squad_dpo_validation.jsonl"
+  test_data_path: "data/preference/squad_dpo_test.jsonl"
+  max_length: 384
+  max_prompt_length: 320
+
+# -------------------------------
+# Verifier (Verifiable Reward)
+# -------------------------------
+verifier:
+  alias_weight: 0.4
+  fact_weight: 0.6
+
+# -------------------------------
+# DPO Training Arguments
+# -------------------------------
+training:
+  output_dir: "outputs/dpo_squad_qwen2_5_0_5b"
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-7
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.1
+  logging_steps: 2
+  save_steps: 10
+  save_total_limit: 2
+  eval_steps: 50
+  eval_strategy: "no"
+  bf16: true
+  beta: 0.1
+  loss_type: "sigmoid"
+  max_grad_norm: 1.0
+  seed: 42
+  report_to: "none"
+  remove_unused_columns: false
+  gradient_checkpointing: true
+  optim: "adamw_torch"
+  precompute_ref_log_probs: true

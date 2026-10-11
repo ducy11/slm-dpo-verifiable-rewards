@@ -1,0 +1,21 @@
+{
+  "per_lang": {
+    "vi": {
+      "train": 903,
+      "val": 115
+    },
+    "en": {
+      "train": 1604,
+      "val": 201
+    },
+    "zh": {
+      "train": 1593,
+      "val": 198
+    }
+  },
+  "n_train": 4100,
+  "n_val": 514,
+  "mean_margin": 0.7209,
+  "train_path": "data/preference/vr/vr_abstain_train.jsonl",
+  "val_path": "data/preference/vr/vr_abstain_validation.jsonl"
+}

@@ -1,0 +1,119 @@
+[
+  {
+    "lang": "vi",
+    "splits": {
+      "train": {
+        "n": 2163,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.7705,
+        "min_margin": 0.4,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.5875,
+        "mean_disagreement": 0.4408,
+        "n_impossible": 903,
+        "n_input": 2313,
+        "n_output": 2163,
+        "dropped_rate": 0.0649,
+        "seconds": 1901.9,
+        "items_per_sec": 1.216,
+        "output_path": "data/preference/vr/vr_vi_dpo_train.jsonl"
+      },
+      "val": {
+        "n": 260,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.7651,
+        "min_margin": 0.4,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.5745,
+        "mean_disagreement": 0.4278,
+        "n_impossible": 115,
+        "n_input": 275,
+        "n_output": 260,
+        "dropped_rate": 0.0545,
+        "seconds": 217.0,
+        "items_per_sec": 1.267,
+        "output_path": "data/preference/vr/vr_vi_dpo_validation.jsonl"
+      }
+    }
+  },
+  {
+    "lang": "en",
+    "splits": {
+      "train": {
+        "n": 3150,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.7828,
+        "min_margin": 0.12,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.5564,
+        "mean_disagreement": 0.426,
+        "n_impossible": 1604,
+        "n_input": 4000,
+        "n_output": 3150,
+        "dropped_rate": 0.2125,
+        "seconds": 3218.9,
+        "items_per_sec": 1.243,
+        "output_path": "data/preference/vr/vr_en_dpo_train.jsonl"
+      },
+      "val": {
+        "n": 406,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.7802,
+        "min_margin": 0.3,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.5524,
+        "mean_disagreement": 0.4217,
+        "n_impossible": 201,
+        "n_input": 500,
+        "n_output": 406,
+        "dropped_rate": 0.188,
+        "seconds": 413.1,
+        "items_per_sec": 1.21,
+        "output_path": "data/preference/vr/vr_en_dpo_validation.jsonl"
+      }
+    }
+  },
+  {
+    "lang": "zh",
+    "splits": {
+      "train": {
+        "n": 2785,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.8178,
+        "min_margin": 0.2,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.4608,
+        "mean_disagreement": 0.3692,
+        "n_impossible": 1593,
+        "n_input": 2794,
+        "n_output": 2785,
+        "dropped_rate": 0.0032,
+        "seconds": 2257.8,
+        "items_per_sec": 1.237,
+        "output_path": "data/preference/vr/vr_zh_dpo_train.jsonl"
+      },
+      "val": {
+        "n": 348,
+        "n_degenerate": 0,
+        "degenerate_rate": 0.0,
+        "mean_margin": 0.8328,
+        "min_margin": 0.4,
+        "max_margin": 1.0,
+        "mean_rejected_confidence": 0.4538,
+        "mean_disagreement": 0.3777,
+        "n_impossible": 198,
+        "n_input": 349,
+        "n_output": 348,
+        "dropped_rate": 0.0029,
+        "seconds": 289.9,
+        "items_per_sec": 1.204,
+        "output_path": "data/preference/vr/vr_zh_dpo_validation.jsonl"
+      }
+    }
+  }
+]

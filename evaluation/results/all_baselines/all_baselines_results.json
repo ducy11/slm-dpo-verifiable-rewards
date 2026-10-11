@@ -1,0 +1,190 @@
+{
+  "Base SLM": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.72,
+      "refusal_accuracy": 0.0,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.86,
+      "refusal_accuracy": 0.24,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.1,
+      "refusal_accuracy": 0.48,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.8,
+      "refusal_accuracy": 0.24,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1270.813763141632
+  },
+  "DPO Vi-Only": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.38,
+      "refusal_accuracy": 0.1,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.86,
+      "refusal_accuracy": 0.28,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.08,
+      "refusal_accuracy": 0.54,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.64,
+      "refusal_accuracy": 0.22,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1240.377128124237
+  },
+  "DPO En-Only": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.46,
+      "refusal_accuracy": 0.1,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.58,
+      "refusal_accuracy": 0.46,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.08,
+      "refusal_accuracy": 0.56,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.56,
+      "refusal_accuracy": 0.34,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1311.4548683166504
+  },
+  "Continual FT": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.36,
+      "refusal_accuracy": 0.1,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.88,
+      "refusal_accuracy": 0.34,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.08,
+      "refusal_accuracy": 0.58,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.64,
+      "refusal_accuracy": 0.18,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1194.274115562439
+  },
+  "DPO Zh-Only": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.56,
+      "refusal_accuracy": 0.06,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.86,
+      "refusal_accuracy": 0.28,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.1,
+      "refusal_accuracy": 0.6,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.76,
+      "refusal_accuracy": 0.24,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1209.1580748558044
+  },
+  "Joint Training": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.36,
+      "refusal_accuracy": 0.1,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.58,
+      "refusal_accuracy": 0.42,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.06,
+      "refusal_accuracy": 0.54,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.58,
+      "refusal_accuracy": 0.32,
+      "n_answerable": 470,
+      "n_impossible": 317
+    },
+    "latency_ms": 1197.4338173866272
+  },
+  "LoRA-MoE": {
+    "ViQuAD": {
+      "extraction_accuracy": 0.38,
+      "refusal_accuracy": 0.1,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    "SQuAD": {
+      "extraction_accuracy": 0.58,
+      "refusal_accuracy": 0.46,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    "DuReader": {
+      "extraction_accuracy": 0.1,
+      "refusal_accuracy": 0.6,
+      "n_answerable": 142,
+      "n_impossible": 207
+    },
+    "Combined": {
+      "extraction_accuracy": 0.64,
+      "refusal_accuracy": 0.22,
+      "n_answerable": 470,
+      "n_impossible": 317
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_comment": "Novelty-3 two-axis router configuration (SLM-DPO-Verifiable-Rewards).",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "experts": {
+    "vi": "outputs/vr_dpo_vi_margin_anchor/final",
+    "en": "outputs/vr_dpo_en_margin_anchor/final",
+    "zh": "outputs/vr_dpo_zh_margin_anchor/final"
+  },
+  "router_path": "outputs/dpo_lora_moe_qwen2_5_0_5b/router/abstention_router.pt",
+  "refusal_threshold": 0.5,
+  "hidden_size": 896,
+  "num_experts": 4,
+  "languages": [
+    "vietnamese",
+    "english",
+    "chinese"
+  ],
+  "abstention": {
+    "mode": "template",
+    "decision": "When P(abstain) > refusal_threshold the input is routed to branch index 3. That branch is NOT a fourth LoRA expert: there is no trained abstention adapter. It deterministically returns the canonical refusal template of the router's top language choice (see refusal_text), so the abstention decision adds zero generation cost and cannot hallucinate by construction.",
+    "refusal_text": {
+      "vi": "không có thông tin",
+      "en": "no information available",
+      "zh": "没有相关信息"
+    }
+  }
+}
