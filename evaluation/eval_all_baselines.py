@@ -14,8 +14,6 @@ import sys
 import json
 import time
 import argparse
-import re
-from collections import Counter
 
 if not hasattr(sys, "get_int_max_str_digits"):
     def _get_int_max_str_digits() -> int:
