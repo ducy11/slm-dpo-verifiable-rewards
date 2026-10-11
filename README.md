@@ -339,7 +339,8 @@ python -m evaluation.benchmark_verifier
 #  -> evaluation/results/verifier_benchmark_results.json
 
 # --- Table 3: real router + real experts over all 1,135 test items
-python -m evaluation.eval_moe_pipeline           # tau comes from configs/moe_config.json
+python -m evaluation.eval_moe_pipeline           # tau: --tau > config refusal_threshold
+                                                 #      > the router's calibrated tau
 #  -> evaluation/results/moe_end2end_eval.json
 #  -> evaluation/results/confusion_matrix_router.csv
 python -m evaluation.router_tau_sweep            # coverage/risk at tau = 0.5 / 0.85 / 0.3
@@ -349,6 +350,43 @@ python -m evaluation.measure_inference_memory    # peak VRAM, adapter/router par
 python -m evaluation.eval_all_baselines --measure-latency
 python -m evaluation.generate_latex_tables
 ```
+
+### Step 5 — Robustness refactor (multi-seed, multilingual metrics, Pareto, calibration)
+
+These address the five flaws catalogued in [`AUDIT.md`](AUDIT.md). All new modules
+are CPU-unit-tested and framework-light; the heavy parts reuse the existing
+pipeline.
+
+```bash
+# --- Multi-seed study: mean +/- std + paired bootstrap / Welch significance gate
+#     Trains the proposed arm and a vanilla-DPO baseline per seed, evaluates each
+#     with language-specific EM/F1, then prints the aggregation table.
+bash scripts/run_multiseed_eval.sh                       # default 5 seeds
+SEEDS="42 1337" LANGS="vi" bash scripts/run_multiseed_eval.sh
+#  -> evaluation/results/multiseed/results.json
+#  -> evaluation/results/multiseed/aggregation.{json,md,tex}
+# SLURM array (one seed per task) + dependent aggregation job:
+mkdir -p logs && JID=$(sbatch --parsable scripts/run_multiseed_eval.slurm)
+sbatch --dependency=afterok:$JID scripts/run_multiseed_eval.slurm aggregate
+
+# --- Pareto sweep over (margin strength gamma, NLL-anchor alpha)
+bash scripts/run_pareto_frontier.sh                      # trains + evaluates the grid
+RESULTS=evaluation/results/pareto/points.json \
+  bash scripts/run_pareto_frontier.sh --offline           # frontier from cached metrics
+#  -> evaluation/results/pareto/pareto.{json,md}
+
+# --- Reference-free pair generation (removes the gold-span reward leak)
+python -m scripts.generate_verifiable_candidates --lang vi --reward-mode context
+
+# --- Re-train an expert with dynamic gradient balancing + language scaling
+python -m scripts.train_vr_dpo --config configs/dpo_config.yaml --lang vi \
+    --margin-mode power --margin-gamma 1.0 --rpo-alpha 1.0 \
+    --grad-balancer gradnorm --lora-preset large --seed 42 --data-seed 42
+```
+
+New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
+`evaluation/calibration.py`, `src/gradient_balancing.py`, `src/context_verifier.py`,
+`src/lora_config.py`, `src/lang_balancing.py`.
 
 ### Artefact → table map
 
@@ -380,6 +418,11 @@ artefact is not misled by a single headline number.
 * **Every number is single-run.** One seed per arm; no variance or confidence interval is
   reported. The margin-weighting effect (e.g. ViQuAD EM 0.211 → 0.217) is stated as
   *directional*, not significant.
+  → **Addressed by the `fix/multilingual-dpo-robustness` branch**: see
+  [`AUDIT.md`](AUDIT.md) and Step 5. `scripts/run_multiseed_eval.sh` +
+  `evaluation/statistics.py` now report mean ± std with a paired bootstrap /
+  Welch significance gate (`|Δ| ≥ σ_seed` **and** `p < 0.05`). The numbers below
+  are the *baseline* single-run results and are left unchanged.
 * **The two mechanisms move in opposite directions.** Margin weighting *lowers* every
   refusal metric on ViQuAD relative to vanilla DPO (Ref F1 0.264 → 0.191); the NLL anchor
   then more than doubles Ref F1 (0.191 → 0.441) at a strict-EM cost (0.217 → 0.177). This is
