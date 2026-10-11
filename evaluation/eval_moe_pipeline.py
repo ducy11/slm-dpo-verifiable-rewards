@@ -46,6 +46,7 @@ from evaluation.eval_all_baselines import is_correct, is_correct_zh, is_refusal
 from evaluation.metrics import brier_score, expected_calibration_error
 from scripts.train_abstention_router import auroc
 from src.moe_inference import MoEEngine, load_expert_paths
+from src.moe_router import DEFAULT_TAU, load_router
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -260,14 +261,28 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Two-axis router end-to-end evaluation")
     ap.add_argument("--config", default=DEFAULT_CONFIG)
     ap.add_argument("--tau", type=float, default=None,
-                    help="abstention threshold (default: config refusal_threshold)")
+                    help="abstention threshold (default: config refusal_threshold, "
+                         "else the router's calibrated tau)")
     ap.add_argument("--split", default=None, choices=[s[0] for s in SPLITS])
     ap.add_argument("--no-cache", action="store_true")
     args = ap.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
         cfg = json.load(f)
-    tau = args.tau if args.tau is not None else float(cfg.get("refusal_threshold", 0.5))
+    cfg_tau = cfg.get("refusal_threshold")
+    # tau resolution: --tau > config refusal_threshold > router's calibrated tau.
+    # ``refusal_threshold: null`` in the config means "use the calibrated value",
+    # which the router checkpoint stores (Task 4).
+    if args.tau is not None:
+        tau = float(args.tau)
+    elif cfg_tau is not None:
+        tau = float(cfg_tau)
+    else:
+        _, _router_meta = load_router(cfg["router_path"], device="cpu")
+        _cal = _router_meta.get("tau")
+        tau = float(_cal) if _cal is not None else DEFAULT_TAU
+        print(f"  [tau] using router's calibrated threshold {tau}")
+
     abst_mode = (cfg.get("abstention") or {}).get("mode", "fallback")
     print(f"config        : {args.config}")
     print(f"router        : {cfg['router_path']}")

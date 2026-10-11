@@ -109,6 +109,9 @@ class MoEEngine:
         self.model = model.to(device)
         self.model.eval()
         self.router, self.router_meta = load_router(router_path, device=device)
+        #: How many transformer layers the router aggregates (from its checkpoint).
+        self.num_layers = int(self.router_meta.get("num_layers", 1))
+        self.pooled_dim = self.hidden_size * self.num_layers
 
         #: Adapter names requested but unavailable -> routing falls back.
         self.missing = [n for n in self.index_to_name if n not in self.loaded]
@@ -122,15 +125,20 @@ class MoEEngine:
     # -- routing -----------------------------------------------------------
     @torch.no_grad()
     def pooled_hidden_states(self, prompts: Sequence[str]) -> torch.Tensor:
-        """Mean-pooled last-layer hidden states with **all adapters disabled**.
+        """Mean-pooled hidden states with **all adapters disabled**.
 
         Routing must see the shared base representation, not an expert-specific
         one; otherwise the assignment would depend on which adapter happens to be
         active and would no longer be well defined.
+
+        The last ``self.num_layers`` layers are mean-pooled and concatenated, so
+        the representation matches what ``scripts/train_abstention_router.py``
+        produced when it trained the router (``--num-layers``). If the two
+        disagree the router silently sees out-of-distribution inputs.
         """
         prompts = list(prompts)
         if not prompts:
-            return torch.zeros(0, self.hidden_size, device=self.device)
+            return torch.zeros(0, self.pooled_dim, device=self.device)
         # Chunked forward: requesting hidden_states over a whole split in one
         # shot materialises every layer for every sample (24 x (B, seq, 896)),
         # which is what OOMs the 12 GiB card at B=286+. Chunking keeps the
@@ -143,7 +151,7 @@ class MoEEngine:
                 prompts[start:start + chunk], return_tensors="pt", padding=True,
                 truncation=True, max_length=self.max_input_length,
             ).to(self.device)
-            # num_logits_to_keep=1: only hidden_states[-1] is used, but the
+            # num_logits_to_keep=1: only hidden_states are used, but the
             # CausalLM head would otherwise materialise (batch, seq, vocab) fp32
             # logits and OOM this 12 GiB card from allocator fragmentation. The
             # trunk runs before the LM head, so the pooled vectors are
@@ -152,18 +160,22 @@ class MoEEngine:
             with self.model.disable_adapter():
                 out = self.model(**enc, output_hidden_states=True, return_dict=True,
                                  num_logits_to_keep=1)
-            pooled.append(out.hidden_states[-1].float().mean(dim=1))
+            layers = out.hidden_states[-self.num_layers:]
+            pooled.append(torch.cat([h.float().mean(dim=1) for h in layers], dim=-1))
             # freed before the next chunk: the whole-split case is the one that
             # OOM'd, not the chunk itself.
             torch.cuda.empty_cache()
-        return torch.cat(pooled, dim=0)   # (B, H)
+        return torch.cat(pooled, dim=0)   # (B, H * num_layers)
 
     @torch.no_grad()
-    def assign(self, prompts: Sequence[str], tau: float = 0.5) -> Dict[str, Any]:
+    def assign(self, prompts: Sequence[str], tau: Optional[float] = None) -> Dict[str, Any]:
         """Route a batch; returns resolved indices plus confidence metadata.
 
         ``requested_index`` is what the router asked for; ``expert_index`` is what
         will actually be used after falling back for any unavailable adapter.
+
+        ``tau`` defaults to the router's **calibrated** threshold (stored in the
+        checkpoint by ``scripts/train_abstention_router.py``), not a literal 0.5.
         """
         pooled = self.pooled_hidden_states(prompts)
         routed = self.router.route(pooled, tau=tau)
@@ -285,7 +297,7 @@ class MoEEngine:
                     }
         return [r for r in results if r is not None]
 
-    def route_distribution(self, prompts: Sequence[str], tau: float = 0.5) -> Dict[str, int]:
+    def route_distribution(self, prompts: Sequence[str], tau: Optional[float] = None) -> Dict[str, int]:
         """How many samples each adapter receives -- useful sanity check."""
         out = self.assign(prompts, tau=tau)
         counts: Dict[str, int] = {n: 0 for n in self.index_to_name}
