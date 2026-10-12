@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-10-12T03:51:36+00:00",
+  "schema_version": 2,
+  "generated_at": "2026-10-12T05:36:57+00:00",
   "provenance": {
     "input_results_file": "tests/fixtures/multiseed_synthetic.json",
     "input_sha256": "b10299b5f9caa38d715f3e3d39f20cee20088c860d855df418955e4ce476be7e",
@@ -92,6 +92,24 @@
   "n_seeds": 5,
   "alpha": 0.05,
   "ci_method": "t",
+  "correction": {
+    "correction": "fdr_bh",
+    "backend": "statsmodels:fdr_bh",
+    "n_tests": 4,
+    "alpha": 0.05,
+    "p_two_sided_adjusted": {
+      "EM": 0.167538,
+      "F1": 0.004048,
+      "Refusal_F1": 4e-06,
+      "AUROC": 0.000584
+    },
+    "p_one_sided_adjusted": {
+      "EM": 0.111692,
+      "F1": 0.003036,
+      "Refusal_F1": 1.0,
+      "AUROC": 0.000584
+    }
+  },
   "metrics": [
     "EM",
     "F1",
@@ -171,6 +189,7 @@
   "comparisons": {
     "EM": {
       "delta": 0.006,
+      "n": 5,
       "treatment": {
         "mean": 0.217,
         "std": 0.003536,
@@ -192,9 +211,13 @@
         "statistic": 0.948855,
         "p_value": 0.729002,
         "normal": true,
-        "note": "Shapiro-Wilk"
+        "low_power": true,
+        "n": 5,
+        "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
       "p_two_sided": 0.167538,
       "p_one_sided": 0.083769,
       "paired_t": {
@@ -217,14 +240,23 @@
       "significant_01": false,
       "marker": "",
       "marker_two_sided": "",
+      "marker_raw": "",
+      "marker_two_sided_raw": "",
       "meets_direction": true,
       "meets_p": false,
       "meets_noise": true,
       "substantiated": false,
-      "reason": "not significant (p_1=0.08377)"
+      "reason": "not significant after fdr_bh correction (q_1=0.1117)",
+      "p_two_sided_adjusted": 0.167538,
+      "p_one_sided_adjusted": 0.111692,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": false,
+      "significant_01_adjusted": false
     },
     "F1": {
       "delta": 0.012,
+      "n": 5,
       "treatment": {
         "mean": 0.372,
         "std": 0.006964,
@@ -246,9 +278,13 @@
         "statistic": 0.867751,
         "p_value": 0.257436,
         "normal": true,
-        "note": "Shapiro-Wilk"
+        "low_power": true,
+        "n": 5,
+        "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
       "p_two_sided": 0.003036,
       "p_one_sided": 0.001518,
       "paired_t": {
@@ -271,14 +307,23 @@
       "significant_01": true,
       "marker": "**",
       "marker_two_sided": "**",
+      "marker_raw": "**",
+      "marker_two_sided_raw": "**",
       "meets_direction": true,
       "meets_p": true,
       "meets_noise": true,
       "substantiated": true,
-      "reason": "ok"
+      "reason": "ok",
+      "p_two_sided_adjusted": 0.004048,
+      "p_one_sided_adjusted": 0.003036,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": true
     },
     "Refusal_F1": {
       "delta": -0.073,
+      "n": 5,
       "treatment": {
         "mean": 0.191,
         "std": 0.006892,
@@ -300,9 +345,13 @@
         "statistic": 0.928264,
         "p_value": 0.584579,
         "normal": true,
-        "note": "Shapiro-Wilk"
+        "low_power": true,
+        "n": 5,
+        "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
       "p_two_sided": 1e-06,
       "p_one_sided": 1.0,
       "paired_t": {
@@ -325,14 +374,23 @@
       "significant_01": true,
       "marker": "",
       "marker_two_sided": "**",
+      "marker_raw": "",
+      "marker_two_sided_raw": "**",
       "meets_direction": false,
       "meets_p": false,
       "meets_noise": true,
       "substantiated": false,
-      "reason": "treatment not better"
+      "reason": "treatment not better",
+      "p_two_sided_adjusted": 4e-06,
+      "p_one_sided_adjusted": 1.0,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": true
     },
     "AUROC": {
       "delta": 0.0142,
+      "n": 5,
       "treatment": {
         "mean": 0.6582,
         "std": 0.005586,
@@ -354,9 +412,13 @@
         "statistic": 0.915633,
         "p_value": 0.502168,
         "normal": true,
-        "note": "Shapiro-Wilk"
+        "low_power": true,
+        "n": 5,
+        "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
       "p_two_sided": 0.000292,
       "p_one_sided": 0.000146,
       "paired_t": {
@@ -379,11 +441,19 @@
       "significant_01": true,
       "marker": "**",
       "marker_two_sided": "**",
+      "marker_raw": "**",
+      "marker_two_sided_raw": "**",
       "meets_direction": true,
       "meets_p": true,
       "meets_noise": true,
       "substantiated": true,
-      "reason": "ok"
+      "reason": "ok",
+      "p_two_sided_adjusted": 0.000584,
+      "p_one_sided_adjusted": 0.000584,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": true
     }
   },
   "claim": "Margin Weighting outperforms Vanilla DPO",

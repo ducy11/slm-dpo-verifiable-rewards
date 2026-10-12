@@ -10,11 +10,17 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 from scipy import stats
 
 from scripts.statistical_evaluation import (
+    CORRECTION_METHODS,
+    DEFAULT_CORRECTION,
+    apply_multiple_testing_correction,
+    benjamini_hochberg,
+    bonferroni,
     build_comparison,
     cohens_d_paired,
     cohens_d_pooled,
@@ -22,15 +28,18 @@ from scripts.statistical_evaluation import (
     format_mean_std,
     load_results,
     mean_std_ci,
+    multipletests_adjust,
     normalise,
     ordered_metrics,
     paired_t_test,
+    shapiro_normality,
     significance_marker,
     to_csv,
     to_markdown,
     wilcoxon_signed_rank,
     write_artifacts,
 )
+from src.utils import DETERMINISM_LOGGER_NAME, set_global_seed
 
 FIXTURE = os.path.join(
     os.path.dirname(__file__), "fixtures", "multiseed_synthetic.json"
@@ -273,6 +282,236 @@ class TestCli(unittest.TestCase):
             self.assertTrue(out["provenance"]["synthetic_example"])
             self.assertIn("_WARNING", out)
             self.assertIn("Verdict", proc.stdout)
+
+
+class TestDualReporting(unittest.TestCase):
+    """Both the parametric and non-parametric tests must be reported together."""
+
+    def test_both_tests_present_with_stats_and_pvalues(self):
+        tr = [0.300, 0.312, 0.288, 0.306, 0.293]
+        bl = [0.201, 0.209, 0.191, 0.204, 0.197]
+        cmp = compare_metric(tr, bl)
+        for key in ("t", "p_two_sided", "p_one_sided"):
+            self.assertIn(key, cmp["paired_t"])
+        for key in ("statistic", "p_two_sided", "p_one_sided"):
+            self.assertIn(key, cmp["wilcoxon"])
+        self.assertEqual(cmp["n"], 5)
+
+    def test_primary_and_secondary_are_complementary(self):
+        cmp = compare_metric([0.3, 0.31, 0.29, 0.305, 0.295],
+                             [0.2, 0.21, 0.19, 0.205, 0.195])
+        self.assertIn(cmp["primary_test"], ("paired_t", "wilcoxon"))
+        self.assertEqual({cmp["primary_test"], cmp["secondary_test"]},
+                         {"paired_t", "wilcoxon"})
+
+    def test_non_normal_diffs_make_wilcoxon_primary(self):
+        # A single large outlier makes the paired differences strongly non-normal.
+        out = shapiro_normality([0.0, 0.01, 0.02, 0.03, 0.80])
+        self.assertFalse(out["normal"])
+        cmp = compare_metric([0.10, 0.11, 0.12, 0.13, 0.90],
+                             [0.10, 0.10, 0.10, 0.10, 0.10])
+        self.assertEqual(cmp["primary_test"], "wilcoxon")
+        self.assertEqual(cmp["secondary_test"], "paired_t")
+
+    def test_low_power_note_at_n5(self):
+        cmp = compare_metric([0.2, 0.25, 0.22, 0.21, 0.24],
+                             [0.19, 0.20, 0.18, 0.21, 0.20])
+        self.assertIsNotNone(cmp["power_note"])
+        self.assertIn("low power", cmp["power_note"].lower())
+        self.assertTrue(cmp["normality"]["low_power"])
+
+    def test_no_power_note_above_n5(self):
+        cmp = compare_metric([0.2, 0.25, 0.22, 0.21, 0.24, 0.23],
+                             [0.19, 0.20, 0.18, 0.21, 0.20, 0.19])
+        self.assertIsNone(cmp["power_note"])
+        self.assertFalse(cmp["normality"]["low_power"])
+
+
+class TestMultipleTestingCorrection(unittest.TestCase):
+    def test_bh_hand_computed(self):
+        np.testing.assert_allclose(benjamini_hochberg([0.005, 0.02, 0.03]),
+                                   [0.015, 0.03, 0.03], rtol=1e-9)
+
+    def test_bh_is_monotone_step_up(self):
+        # p*m/i is 0.04 then 0.03; the step-up adjustment makes both 0.03.
+        np.testing.assert_allclose(benjamini_hochberg([0.02, 0.03]),
+                                   [0.03, 0.03], rtol=1e-9)
+
+    def test_bh_matches_statsmodels(self):
+        try:
+            from statsmodels.stats.multitest import multipletests
+        except ImportError:  # pragma: no cover - optional dependency
+            self.skipTest("statsmodels not installed")
+        p = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212]
+        np.testing.assert_allclose(benjamini_hochberg(p),
+                                   multipletests(p, method="fdr_bh")[1],
+                                   atol=1e-12)
+
+    def test_bonferroni_hand_computed(self):
+        np.testing.assert_allclose(bonferroni([0.005, 0.02, 0.03]),
+                                   [0.015, 0.06, 0.09], rtol=1e-9)
+
+    def test_bonferroni_caps_at_one(self):
+        np.testing.assert_allclose(bonferroni([0.5, 0.6, 0.7]),
+                                   [1.0, 1.0, 1.0], rtol=1e-9)
+
+    def test_bonferroni_matches_statsmodels(self):
+        try:
+            from statsmodels.stats.multitest import multipletests
+        except ImportError:  # pragma: no cover - optional dependency
+            self.skipTest("statsmodels not installed")
+        p = [0.001, 0.008, 0.039, 0.041]
+        np.testing.assert_allclose(bonferroni(p),
+                                   multipletests(p, method="bonferroni")[1],
+                                   atol=1e-12)
+
+    def test_none_is_identity(self):
+        out = multipletests_adjust([0.01, 0.2], method="none")
+        self.assertEqual(out["adjusted"], [0.01, 0.2])
+        self.assertEqual(out["backend"], "none")
+        self.assertTrue(out["reject"][0])    # 0.01 < alpha
+        self.assertFalse(out["reject"][1])   # 0.2 >= alpha
+
+    def test_unknown_method_raises(self):
+        with self.assertRaises(ValueError):
+            multipletests_adjust([0.1], method="holm")
+
+    def test_fdr_is_never_more_conservative_than_bonferroni(self):
+        p = [0.01, 0.02, 0.03, 0.04]
+        bh, bf = benjamini_hochberg(p), bonferroni(p)
+        for b, c in zip(bh, bf):
+            self.assertLessEqual(b, c + 1e-12)
+
+    def test_correction_updates_markers_and_verdict(self):
+        # Minimal comparison dicts; apply_multiple_testing_correction only needs
+        # the raw p-values plus meets_direction / meets_noise.
+        comps = {
+            "A": {"p_two_sided": 0.03, "p_one_sided": 0.03,
+                  "meets_direction": True, "meets_noise": True},
+            "B": {"p_two_sided": 0.02, "p_one_sided": 0.02,
+                  "meets_direction": True, "meets_noise": True},
+        }
+        info = apply_multiple_testing_correction(comps, method="bonferroni",
+                                                 alpha=0.05)
+        self.assertEqual(info["correction"], "bonferroni")
+        self.assertEqual(info["n_tests"], 2)
+        # A: raw p=0.03 is significant, but 0.03*2=0.06 is not -> star removed.
+        self.assertAlmostEqual(comps["A"]["p_one_sided_adjusted"], 0.06, places=6)
+        self.assertEqual(comps["A"]["marker"], "")
+        self.assertFalse(comps["A"]["substantiated"])
+        self.assertIn("bonferroni", comps["A"]["reason"])
+        # B: 0.02*2=0.04 -> still significant.
+        self.assertEqual(comps["B"]["marker"], "*")
+        self.assertTrue(comps["B"]["substantiated"])
+
+    def test_build_comparison_applies_default_fdr(self):
+        results = {
+            "proposed": {s: {"EM": 0.30 + 0.001 * i} for i, s in enumerate(range(5))},
+            "vanilla_dpo": {s: {"EM": 0.20 + 0.001 * i} for i, s in enumerate(range(5))},
+        }
+        cmp = build_comparison(results, "proposed", "vanilla_dpo")
+        self.assertEqual(cmp["correction"]["correction"], DEFAULT_CORRECTION)
+        self.assertEqual(cmp["correction"]["n_tests"], 1)
+        self.assertIn("p_one_sided_adjusted", cmp["comparisons"]["EM"])
+
+    def test_raw_markers_are_preserved(self):
+        comps = {
+            "A": {"p_two_sided": 0.03, "p_one_sided": 0.03, "meets_direction": True,
+                  "meets_noise": True, "marker_raw": "*", "marker_two_sided_raw": "*"},
+            "B": {"p_two_sided": 0.02, "p_one_sided": 0.02, "meets_direction": True,
+                  "meets_noise": True, "marker_raw": "*", "marker_two_sided_raw": "*"},
+        }
+        apply_multiple_testing_correction(comps, method="bonferroni", alpha=0.05)
+        # Raw markers are untouched; only the adjusted markers move.
+        self.assertEqual(comps["A"]["marker_two_sided_raw"], "*")
+        self.assertEqual(comps["A"]["marker_two_sided"], "")
+        self.assertEqual(comps["B"]["marker_two_sided_raw"], "*")
+        self.assertEqual(comps["B"]["marker_two_sided"], "*")
+
+    def test_correction_methods_registry(self):
+        self.assertIn("fdr_bh", CORRECTION_METHODS)
+        self.assertIn("bonferroni", CORRECTION_METHODS)
+        self.assertIn("none", CORRECTION_METHODS)
+
+
+class TestDeterministicFallback(unittest.TestCase):
+    """set_global_seed must warn (not crash) and honour the fallback toggle."""
+
+    @staticmethod
+    def _fake_torch(cuda: bool = False) -> mock.MagicMock:
+        t = mock.MagicMock(name="torch")
+        t.cuda.is_available.return_value = cuda
+        return t
+
+    def test_warn_only_determinism_applied(self):
+        fake = self._fake_torch()
+        with mock.patch.dict(sys.modules, {"torch": fake}):
+            status = set_global_seed(42, deterministic=True,
+                                     allow_non_deterministic_fallback=True)
+        self.assertTrue(status["torch"])
+        self.assertTrue(status["cudnn_deterministic"])
+        self.assertFalse(status["cudnn_benchmark"])
+        self.assertEqual(status["use_deterministic_algorithms"], "warn_only")
+        fake.use_deterministic_algorithms.assert_called_once_with(True, warn_only=True)
+        fake.set_warn_always.assert_called_once_with(True)
+
+    def test_advisory_and_fallback_are_logged(self):
+        fake = self._fake_torch()
+        with mock.patch.dict(sys.modules, {"torch": fake}):
+            with self.assertLogs(DETERMINISM_LOGGER_NAME, level="WARNING") as cm:
+                set_global_seed(7, deterministic=True,
+                                allow_non_deterministic_fallback=True)
+        joined = "\n".join(cm.output)
+        self.assertIn("10-30", joined)          # overhead advisory
+        self.assertIn("fall back", joined)      # fallback notice
+
+    def test_env_flag_enables_fallback(self):
+        fake = self._fake_torch()
+        with mock.patch.dict(os.environ, {"ALLOW_NON_DETERMINISTIC_FALLBACK": "1"}):
+            with mock.patch.dict(sys.modules, {"torch": fake}):
+                status = set_global_seed(42, deterministic=True)
+        self.assertTrue(status["allow_non_deterministic_fallback"])
+        fake.set_warn_always.assert_called_once_with(True)
+
+    def test_fallback_off_by_default(self):
+        fake = self._fake_torch()
+        env = {k: v for k, v in os.environ.items()
+               if k != "ALLOW_NON_DETERMINISTIC_FALLBACK"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            with mock.patch.dict(sys.modules, {"torch": fake}):
+                status = set_global_seed(42, deterministic=True)
+        self.assertFalse(status["allow_non_deterministic_fallback"])
+        fake.set_warn_always.assert_not_called()
+
+    def test_determinism_disabled_logs_no_advisory(self):
+        fake = self._fake_torch()
+        with mock.patch.dict(sys.modules, {"torch": fake}):
+            with self.assertNoLogs(DETERMINISM_LOGGER_NAME, level="WARNING"):
+                status = set_global_seed(42, deterministic=False)
+        self.assertIsNone(status["cudnn_deterministic"])
+        fake.use_deterministic_algorithms.assert_not_called()
+
+    def test_runtime_error_does_not_crash(self):
+        fake = self._fake_torch()
+        fake.use_deterministic_algorithms.side_effect = RuntimeError("no det kernel")
+        with mock.patch.dict(sys.modules, {"torch": fake}):
+            status = set_global_seed(42, deterministic=True)
+        self.assertEqual(status["use_deterministic_algorithms"], "unavailable")
+
+    def test_type_error_falls_back_to_strict(self):
+        fake = self._fake_torch()
+        fake.use_deterministic_algorithms.side_effect = [TypeError("no kwarg"), None]
+        with mock.patch.dict(sys.modules, {"torch": fake}):
+            status = set_global_seed(42, deterministic=True)
+        self.assertEqual(status["use_deterministic_algorithms"], "strict")
+
+    def test_returns_status_without_torch(self):
+        # ``None`` in sys.modules makes ``import torch`` raise ImportError, so this
+        # is independent of whether torch is actually installed.
+        with mock.patch.dict(sys.modules, {"torch": None}):
+            status = set_global_seed(1)
+        self.assertFalse(status["torch"])
+        self.assertEqual(status["seed"], 1)
 
 
 if __name__ == "__main__":

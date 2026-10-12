@@ -363,7 +363,10 @@ pipeline.
 #     with language-specific EM/F1, then prints the aggregation table.
 bash scripts/run_multiseed_eval.sh                       # default 5 seeds
 SEEDS="42 1337" LANGS="vi" bash scripts/run_multiseed_eval.sh
-DETERMINISTIC=1 bash scripts/run_multiseed_eval.sh       # force cuDNN determinism
+DETERMINISTIC=1 bash scripts/run_multiseed_eval.sh       # cuDNN determinism (~10-30% slower)
+DETERMINISTIC=1 ALLOW_NON_DETERMINISTIC_FALLBACK=1 \
+    bash scripts/run_multiseed_eval.sh                   # warn + fall back, never abort
+CORRECTION=bonferroni bash scripts/run_multiseed_eval.sh # conservative FWER (default fdr_bh)
 #  -> evaluation/results/multiseed/results.json
 #  -> evaluation/results/multiseed/aggregation.{json,md,tex}
 #  -> results/multi_seed_comparison.json  (SciPy stats artefact, step 5 above)
@@ -372,12 +375,14 @@ DETERMINISTIC=1 bash scripts/run_multiseed_eval.sh       # force cuDNN determini
 mkdir -p logs && JID=$(sbatch --parsable scripts/run_multiseed_eval.slurm)
 sbatch --dependency=afterok:$JID scripts/run_multiseed_eval.slurm aggregate
 
-# --- Statistical layer alone (SciPy): paired t-test / Wilcoxon signed-rank,
-#     Student-t & bootstrap 95% CIs, Cohen's d, two- & one-tailed p-values, and a
-#     markdown report stating whether "margin weighting > vanilla DPO" holds.
+# --- Statistical layer alone (SciPy): paired t-test AND Wilcoxon reported side
+#     by side, Student-t & bootstrap 95% CIs, Cohen's d, raw + FDR/Bonferroni
+#     adjusted p-values, and a markdown report stating whether
+#     "margin weighting > vanilla DPO" holds.
 python -m scripts.statistical_evaluation \
     --results evaluation/results/multiseed/results.json \
-    --proposed proposed --baseline vanilla_dpo --out-dir results
+    --proposed proposed --baseline vanilla_dpo \
+    --correction fdr_bh --out-dir results
 
 # --- Pareto sweep over (margin strength gamma, NLL-anchor alpha)
 bash scripts/run_pareto_frontier.sh                      # trains + evaluates the grid
@@ -393,6 +398,21 @@ python -m scripts.train_vr_dpo --config configs/dpo_config.yaml --lang vi \
     --margin-mode power --margin-gamma 1.0 --rpo-alpha 1.0 \
     --grad-balancer gradnorm --lora-preset large --seed 42 --data-seed 42
 ```
+
+The statistical report now reports **both** the paired Student's *t*-test and the
+Wilcoxon signed-rank test side by side (the primary test is chosen by a
+Shapiro-Wilk screen, but at `N <= 5` the screen has little power so the secondary
+test is always shown), and corrects for **multiple testing** across the metrics
+with `statsmodels.stats.multitest.multipletests` (FDR/Benjamini-Hochberg by
+default, `CORRECTION=bonferroni` for FWER; native SciPy-compatible fallback).
+Its tables carry raw *and* adjusted p-values, and the `*`/`**` markers reflect
+the adjusted thresholds.
+
+Determinism is **warn-only**: `DETERMINISTIC=1` enables deterministic
+cuDNN/PyTorch kernels (a ~10-30 % GPU overhead advisory is logged), and
+`ALLOW_NON_DETERMINISTIC_FALLBACK=1` (or `--warn-deterministic`) lets operations
+with no deterministic kernel fall back — PyTorch names each op it warns about
+instead of raising, so a long run cannot die mid-epoch.
 
 New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
 `evaluation/calibration.py`, `src/gradient_balancing.py`, `src/context_verifier.py`,
