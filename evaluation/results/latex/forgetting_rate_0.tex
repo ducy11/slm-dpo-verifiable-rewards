@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Catastrophic forgetting analysis.
+Acc.~Before~=~ViQuAD accuracy after Phase~1 (DPO Vi-Only).
+Acc.~After~=~ViQuAD accuracy after subsequent training.
+FR~=~$(Acc.~Before - Acc.~After) / Acc.~Before \times 100$.}
+\label{tab:forgetting}
+\begin{tabular}{l|ccc|ccc|c}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{ViQuAD Ext.~Acc.}} & \multicolumn{3}{c|}{\textbf{ViQuAD Ref.~Acc.}} & \multirow{2}{*}{\textbf{Avg FR(\%)}} \\
+& Before & After & FR(\%) & Before & After & FR(\%) & \\
+\midrule
+Continual FT & 0.38 & 0.36 & 5.3 & 0.10 & 0.10 & 0.0 & 2.6 \\
+Joint Training & 0.38 & 0.36 & 5.3 & 0.10 & 0.10 & 0.0 & 2.6 \\
+\textbf{LoRA-MoE (Ours)} & 0.38 & 0.38 & 0.0 & 0.10 & 0.10 & 0.0 & \textbf{0.0} \\
+\bottomrule
+\end{tabular}
+\end{table}

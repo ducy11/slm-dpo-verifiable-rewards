@@ -1,0 +1,146 @@
+{
+  "n_items": 1135,
+  "n_impossible": 506,
+  "taus": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.85,
+    0.9
+  ],
+  "pooled_curve": [
+    {
+      "tau": 0.1,
+      "n": 1135,
+      "abstain_rate": 0.9956,
+      "coverage": 0.0044,
+      "mis_branch_risk": 0.2,
+      "false_abstain_answerable": 625,
+      "false_answer_impossible": 1
+    },
+    {
+      "tau": 0.2,
+      "n": 1135,
+      "abstain_rate": 0.9771,
+      "coverage": 0.0229,
+      "mis_branch_risk": 0.1154,
+      "false_abstain_answerable": 606,
+      "false_answer_impossible": 3
+    },
+    {
+      "tau": 0.3,
+      "n": 1135,
+      "abstain_rate": 0.8987,
+      "coverage": 0.1013,
+      "mis_branch_risk": 0.1826,
+      "false_abstain_answerable": 535,
+      "false_answer_impossible": 21
+    },
+    {
+      "tau": 0.4,
+      "n": 1135,
+      "abstain_rate": 0.7374,
+      "coverage": 0.2626,
+      "mis_branch_risk": 0.2752,
+      "false_abstain_answerable": 413,
+      "false_answer_impossible": 82
+    },
+    {
+      "tau": 0.5,
+      "n": 1135,
+      "abstain_rate": 0.4573,
+      "coverage": 0.5427,
+      "mis_branch_risk": 0.3474,
+      "false_abstain_answerable": 227,
+      "false_answer_impossible": 214
+    },
+    {
+      "tau": 0.6,
+      "n": 1135,
+      "abstain_rate": 0.2555,
+      "coverage": 0.7445,
+      "mis_branch_risk": 0.3811,
+      "false_abstain_answerable": 106,
+      "false_answer_impossible": 322
+    },
+    {
+      "tau": 0.7,
+      "n": 1135,
+      "abstain_rate": 0.1445,
+      "coverage": 0.8555,
+      "mis_branch_risk": 0.4119,
+      "false_abstain_answerable": 58,
+      "false_answer_impossible": 400
+    },
+    {
+      "tau": 0.8,
+      "n": 1135,
+      "abstain_rate": 0.0617,
+      "coverage": 0.9383,
+      "mis_branch_risk": 0.4225,
+      "false_abstain_answerable": 14,
+      "false_answer_impossible": 450
+    },
+    {
+      "tau": 0.85,
+      "n": 1135,
+      "abstain_rate": 0.0326,
+      "coverage": 0.9674,
+      "mis_branch_risk": 0.4344,
+      "false_abstain_answerable": 8,
+      "false_answer_impossible": 477
+    },
+    {
+      "tau": 0.9,
+      "n": 1135,
+      "abstain_rate": 0.0211,
+      "coverage": 0.9789,
+      "mis_branch_risk": 0.4383,
+      "false_abstain_answerable": 5,
+      "false_answer_impossible": 487
+    }
+  ],
+  "per_split_at_tau_0.5": {
+    "ViQuAD": {
+      "tau": 0.5,
+      "n": 286,
+      "abstain_rate": 0.1294,
+      "coverage": 0.8706,
+      "mis_branch_risk": 0.3936,
+      "false_abstain_answerable": 24,
+      "false_answer_impossible": 98
+    },
+    "SQuAD": {
+      "tau": 0.5,
+      "n": 500,
+      "abstain_rate": 0.472,
+      "coverage": 0.528,
+      "mis_branch_risk": 0.2879,
+      "false_abstain_answerable": 124,
+      "false_answer_impossible": 76
+    },
+    "DuReader": {
+      "tau": 0.5,
+      "n": 349,
+      "abstain_rate": 0.7049,
+      "coverage": 0.2951,
+      "mis_branch_risk": 0.3883,
+      "false_abstain_answerable": 79,
+      "false_answer_impossible": 40
+    }
+  },
+  "manuscript_points_reproduced": true,
+  "source": {
+    "routing_cache": "evaluation/results/moe_pipeline_cache/*.json (git-ignored; regenerate with `python -m evaluation.eval_moe_pipeline`)",
+    "labels": [
+      "data/preference/dpo_test.jsonl",
+      "data/preference/squad_dpo_test.jsonl",
+      "data/preference/zh_dpo_test.jsonl"
+    ]
+  }
+}
