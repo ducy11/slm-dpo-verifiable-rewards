@@ -107,7 +107,7 @@ def set_global_seed(
     _LOG.warning(
         "Full determinism enabled: cuDNN deterministic kernels + "
         "torch.use_deterministic_algorithms(True, warn_only=True). Expect a "
-        "~10-30%% GPU throughput overhead; unset DETERMINISTIC=1 to disable."
+        "~10-30% GPU throughput overhead; unset DETERMINISTIC=1 to disable."
     )
 
     try:
