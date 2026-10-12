@@ -363,11 +363,21 @@ pipeline.
 #     with language-specific EM/F1, then prints the aggregation table.
 bash scripts/run_multiseed_eval.sh                       # default 5 seeds
 SEEDS="42 1337" LANGS="vi" bash scripts/run_multiseed_eval.sh
+DETERMINISTIC=1 bash scripts/run_multiseed_eval.sh       # force cuDNN determinism
 #  -> evaluation/results/multiseed/results.json
 #  -> evaluation/results/multiseed/aggregation.{json,md,tex}
+#  -> results/multi_seed_comparison.json  (SciPy stats artefact, step 5 above)
+#  -> results/multi_seed_report.md
 # SLURM array (one seed per task) + dependent aggregation job:
 mkdir -p logs && JID=$(sbatch --parsable scripts/run_multiseed_eval.slurm)
 sbatch --dependency=afterok:$JID scripts/run_multiseed_eval.slurm aggregate
+
+# --- Statistical layer alone (SciPy): paired t-test / Wilcoxon signed-rank,
+#     Student-t & bootstrap 95% CIs, Cohen's d, two- & one-tailed p-values, and a
+#     markdown report stating whether "margin weighting > vanilla DPO" holds.
+python -m scripts.statistical_evaluation \
+    --results evaluation/results/multiseed/results.json \
+    --proposed proposed --baseline vanilla_dpo --out-dir results
 
 # --- Pareto sweep over (margin strength gamma, NLL-anchor alpha)
 bash scripts/run_pareto_frontier.sh                      # trains + evaluates the grid
@@ -386,7 +396,8 @@ python -m scripts.train_vr_dpo --config configs/dpo_config.yaml --lang vi \
 
 New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
 `evaluation/calibration.py`, `src/gradient_balancing.py`, `src/context_verifier.py`,
-`src/lora_config.py`, `src/lang_balancing.py`.
+`src/lora_config.py`, `src/lang_balancing.py`, `scripts/statistical_evaluation.py`
+(SciPy paired tests + `results/multi_seed_report.md`).
 
 ### Artefact → table map
 
@@ -398,6 +409,7 @@ New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
 | Coverage/risk at τ ∈ {0.3, 0.5, 0.85} | `evaluation.router_tau_sweep` | `evaluation/results/router_tau_sweep_test.json` |
 | Deployment cost (peak VRAM, parameters) | `evaluation.measure_inference_memory` | `evaluation/results/inference_memory.json` |
 | Multilingual baseline grid | `evaluation.eval_all_baselines` | `evaluation/results/all_baselines/all_baselines_results.json` |
+| Multi-seed significance (SciPy) | `scripts.statistical_evaluation` | `results/multi_seed_comparison.json`, `results/multi_seed_report.md` |
 
 ### Unit tests
 

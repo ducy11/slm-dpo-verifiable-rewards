@@ -79,6 +79,7 @@ regex==2026.7.19
 requests==2.34.2
 rich==15.0.0
 safetensors==0.8.0
+scipy==1.15.3
 shellingham==1.5.4
 six==1.17.0
 sympy==1.14.0
@@ -98,3 +99,7 @@ yarl==1.24.5
 
 # Word (.docx) generation -- scripts/make_paper_docx.py, paper in docs/paper/
 python-docx==1.2.0
+
+# Statistical evaluation -- scripts/statistical_evaluation.py (SciPy paired
+# t-test / Wilcoxon signed-rank, Student-t & bootstrap 95% CIs, effect sizes).
+# scipy is pinned in the alphabetical block above; listed here for discoverability.
