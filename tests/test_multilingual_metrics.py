@@ -1,6 +1,14 @@
-"""Unit tests for evaluation/multilingual_metrics.py (CPU only, no torch)."""
-import unittest
+"""Unit tests for evaluation/multilingual_metrics.py (CPU only, no torch).
 
+The optional segmenters (``jieba`` / ``underthesea`` / ``pyvi``) change the
+tokenizer *backend*, so tests that assert fallback behaviour must force it
+rather than depend on what happens to be installed. ``_force_fallback`` pins the
+lazy getters to their "not installed" state for the duration of a test.
+"""
+import unittest
+from unittest import mock
+
+from evaluation import multilingual_metrics as ml
 from evaluation.multilingual_metrics import (
     em_score,
     evaluate_predictions,
@@ -10,6 +18,21 @@ from evaluation.multilingual_metrics import (
     tokenize,
     tokenizer_backend,
 )
+
+
+def _force_fallback():
+    """Context manager pinning the lazy segmenter getters to 'unavailable'.
+
+    Without this, installing ``jieba``/``underthesea`` silently flips the backend
+    from ``char``/``syllable`` to ``jieba``/``underthesea`` and the fallback
+    assertions below would pass only on a machine without the optional deps.
+    """
+    return mock.patch.multiple(
+        ml,
+        _JIEBA=None, _JIEBA_TRIED=True,
+        _UNDERTHESEA=None, _UNDERTHESEA_TRIED=True,
+        _PYVI=None, _PYVI_TRIED=True,
+    )
 
 
 class TestNormalisation(unittest.TestCase):
@@ -29,10 +52,20 @@ class TestNormalisation(unittest.TestCase):
 class TestChinese(unittest.TestCase):
     """The baseline tokenizer collapsed Han runs; char/jieba tokens must not."""
 
-    def test_char_level_tokens(self):
-        tokens = tokenize("北京大学", "zh")
+    def test_char_level_fallback_tokens(self):
+        # Forced fallback (no jieba): exactly one token per Han character.
+        with _force_fallback():
+            tokens = tokenize("北京大学", "zh")
         self.assertEqual(len(tokens), 4)
         self.assertEqual("".join(tokens), "北京大学")
+
+    def test_jieba_tokens_when_available_are_lossless(self):
+        if tokenizer_backend("zh") != "jieba":
+            self.skipTest("jieba not installed")
+        tokens = tokenize("北京大学", "zh")
+        self.assertGreaterEqual(len(tokens), 1)
+        self.assertEqual("".join(tokens), "北京大学")   # lossless
+        self.assertLessEqual(len(tokens), 4)            # merges, never fragments
 
     def test_em_exact(self):
         self.assertEqual(em_score("北京大学", "北京大学", "zh"), 1.0)
@@ -41,9 +74,10 @@ class TestChinese(unittest.TestCase):
     def test_em_ignores_whitespace(self):
         self.assertEqual(em_score("北京 大学", "北京大学", "zh"), 1.0)
 
-    def test_f1_partial_overlap(self):
-        # "北京" vs "北京大学": precision 1.0, recall 0.5 -> F1 2/3.
-        self.assertAlmostEqual(f1_score("北京", "北京大学", "zh"), 2 / 3, places=6)
+    def test_f1_partial_overlap_char_fallback(self):
+        # Forced char fallback: "北京" vs "北京大学" -> precision 1.0, recall 0.5.
+        with _force_fallback():
+            self.assertAlmostEqual(f1_score("北京", "北京大学", "zh"), 2 / 3, places=6)
 
     def test_unrelated_is_zero(self):
         self.assertEqual(f1_score("上海", "北京大学", "zh"), 0.0)
@@ -54,10 +88,19 @@ class TestVietnamese(unittest.TestCase):
         self.assertEqual(em_score("hoà", "hòa", "vi"), 1.0)
         self.assertEqual(em_score("bảy", "bay", "vi"), 1.0)
 
-    def test_syllable_tokens(self):
-        tokens = tokenize("Việt Nam có bảy lớp từ", "vi")
+    def test_syllable_fallback_tokens(self):
+        with _force_fallback():
+            tokens = tokenize("Việt Nam có bảy lớp từ", "vi")
         self.assertIn("viet", tokens)
         self.assertIn("bay", tokens)
+
+    def test_segmenter_tokens_when_available_are_accent_folded(self):
+        if tokenizer_backend("vi") not in ("underthesea", "pyvi"):
+            self.skipTest("no Vietnamese segmenter installed")
+        tokens = tokenize("Việt Nam có bảy lớp từ", "vi")
+        self.assertTrue(tokens)
+        # Every emitted token must already be accent-folded.
+        self.assertTrue(all(t == fold_accents(t) for t in tokens))
 
     def test_f1_partial(self):
         self.assertGreater(f1_score("bảy lớp từ", "bảy lớp", "vi"), 0.0)
