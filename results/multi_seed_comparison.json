@@ -1,95 +1,79 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-10-12T05:36:57+00:00",
+  "generated_at": "2026-10-14T20:37:32+00:00",
   "provenance": {
-    "input_results_file": "tests/fixtures/multiseed_synthetic.json",
-    "input_sha256": "b10299b5f9caa38d715f3e3d39f20cee20088c860d855df418955e4ce476be7e",
-    "synthetic_example": true,
+    "input_results_file": "evaluation/results/multiseed/ablation_per_seed.json",
+    "input_sha256": "f2a93a55a2ca6b5b37fdc33ac555a7bc1dc0f8e47adfb53cc0fc283ce4dad0d5",
+    "synthetic_example": false,
     "generator": "scripts/statistical_evaluation.py",
     "declared_seeds": [
       42,
       1337,
-      2024,
-      7,
-      99
+      2024
     ]
   },
   "raw_per_seed": {
     "vanilla_dpo": {
       "42": {
-        "EM": 0.205,
-        "F1": 0.352,
-        "Refusal_F1": 0.27,
-        "AUROC": 0.638
+        "EM": 0.2114,
+        "Acc": 0.3714,
+        "F1": 0.3601,
+        "Refusal_P": 0.4375,
+        "Refusal_R": 0.1892,
+        "Refusal_F1": 0.2642
       },
       "1337": {
-        "EM": 0.216,
-        "F1": 0.367,
-        "Refusal_F1": 0.258,
-        "AUROC": 0.649
+        "EM": 0.2057,
+        "Acc": 0.3657,
+        "F1": 0.3588,
+        "Refusal_P": 0.46,
+        "Refusal_R": 0.2072,
+        "Refusal_F1": 0.2857
       },
       "2024": {
-        "EM": 0.208,
-        "F1": 0.356,
-        "Refusal_F1": 0.266,
-        "AUROC": 0.642
-      },
-      "7": {
-        "EM": 0.214,
-        "F1": 0.362,
-        "Refusal_F1": 0.262,
-        "AUROC": 0.647
-      },
-      "99": {
-        "EM": 0.212,
-        "F1": 0.363,
-        "Refusal_F1": 0.264,
-        "AUROC": 0.644
+        "EM": 0.2171,
+        "Acc": 0.3714,
+        "F1": 0.3659,
+        "Refusal_P": 0.413,
+        "Refusal_R": 0.1712,
+        "Refusal_F1": 0.242
       }
     },
-    "proposed": {
+    "margin_only": {
       "42": {
-        "EM": 0.221,
-        "F1": 0.365,
-        "Refusal_F1": 0.198,
-        "AUROC": 0.652
+        "EM": 0.2229,
+        "Acc": 0.4,
+        "F1": 0.3844,
+        "Refusal_P": 0.4211,
+        "Refusal_R": 0.1441,
+        "Refusal_F1": 0.2148
       },
       "1337": {
-        "EM": 0.213,
-        "F1": 0.383,
-        "Refusal_F1": 0.181,
-        "AUROC": 0.666
+        "EM": 0.2114,
+        "Acc": 0.3886,
+        "F1": 0.3734,
+        "Refusal_P": 0.4286,
+        "Refusal_R": 0.1351,
+        "Refusal_F1": 0.2055
       },
       "2024": {
-        "EM": 0.22,
-        "F1": 0.37,
-        "Refusal_F1": 0.195,
-        "AUROC": 0.658
-      },
-      "7": {
-        "EM": 0.214,
-        "F1": 0.374,
-        "Refusal_F1": 0.187,
-        "AUROC": 0.661
-      },
-      "99": {
-        "EM": 0.217,
-        "F1": 0.368,
-        "Refusal_F1": 0.194,
-        "AUROC": 0.654
+        "EM": 0.2171,
+        "Acc": 0.3886,
+        "F1": 0.3785,
+        "Refusal_P": 0.3784,
+        "Refusal_R": 0.1261,
+        "Refusal_F1": 0.1892
       }
     }
   },
-  "proposed": "proposed",
+  "proposed": "margin_only",
   "baseline": "vanilla_dpo",
   "seeds": [
-    7,
     42,
-    99,
     1337,
     2024
   ],
-  "n_seeds": 5,
+  "n_seeds": 3,
   "alpha": 0.05,
   "ci_method": "t",
   "correction": {
@@ -98,144 +82,176 @@
     "n_tests": 4,
     "alpha": 0.05,
     "p_two_sided_adjusted": {
-      "EM": 0.167538,
-      "F1": 0.004048,
-      "Refusal_F1": 4e-06,
-      "AUROC": 0.000584
+      "EM": 0.226308,
+      "Acc": 0.049524,
+      "F1": 0.055408,
+      "Refusal_F1": 0.049524
     },
     "p_one_sided_adjusted": {
-      "EM": 0.111692,
-      "F1": 0.003036,
-      "Refusal_F1": 1.0,
-      "AUROC": 0.000584
+      "EM": 0.150872,
+      "Acc": 0.040068,
+      "F1": 0.041556,
+      "Refusal_F1": 0.987619
     }
   },
   "metrics": [
     "EM",
+    "Acc",
     "F1",
-    "Refusal_F1",
-    "AUROC"
+    "Refusal_F1"
   ],
   "aggregates": {
     "vanilla_dpo": {
       "EM": {
-        "mean": 0.211,
-        "std": 0.004472,
-        "n": 5,
-        "ci_low": 0.205447,
-        "ci_high": 0.216553,
+        "mean": 0.2114,
+        "std": 0.0057,
+        "n": 3,
+        "ci_low": 0.19724,
+        "ci_high": 0.22556,
         "ci_method": "t"
       },
       "F1": {
-        "mean": 0.36,
-        "std": 0.005958,
-        "n": 5,
-        "ci_low": 0.352602,
-        "ci_high": 0.367398,
+        "mean": 0.3616,
+        "std": 0.00378,
+        "n": 3,
+        "ci_low": 0.352209,
+        "ci_high": 0.370991,
         "ci_method": "t"
       },
       "Refusal_F1": {
-        "mean": 0.264,
-        "std": 0.004472,
-        "n": 5,
-        "ci_low": 0.258447,
-        "ci_high": 0.269553,
+        "mean": 0.263967,
+        "std": 0.021851,
+        "n": 3,
+        "ci_low": 0.209686,
+        "ci_high": 0.318247,
         "ci_method": "t"
       },
-      "AUROC": {
-        "mean": 0.644,
-        "std": 0.004301,
-        "n": 5,
-        "ci_low": 0.638659,
-        "ci_high": 0.649341,
+      "Acc": {
+        "mean": 0.3695,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.361325,
+        "ci_high": 0.377675,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.436833,
+        "std": 0.023507,
+        "n": 3,
+        "ci_low": 0.378438,
+        "ci_high": 0.495228,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.1892,
+        "std": 0.018,
+        "n": 3,
+        "ci_low": 0.144486,
+        "ci_high": 0.233914,
         "ci_method": "t"
       }
     },
-    "proposed": {
+    "margin_only": {
       "EM": {
-        "mean": 0.217,
-        "std": 0.003536,
-        "n": 5,
-        "ci_low": 0.21261,
-        "ci_high": 0.22139,
+        "mean": 0.217133,
+        "std": 0.00575,
+        "n": 3,
+        "ci_low": 0.202849,
+        "ci_high": 0.231417,
         "ci_method": "t"
       },
       "F1": {
-        "mean": 0.372,
-        "std": 0.006964,
-        "n": 5,
-        "ci_low": 0.363353,
-        "ci_high": 0.380647,
+        "mean": 0.378767,
+        "std": 0.005505,
+        "n": 3,
+        "ci_low": 0.365092,
+        "ci_high": 0.392441,
         "ci_method": "t"
       },
       "Refusal_F1": {
-        "mean": 0.191,
-        "std": 0.006892,
-        "n": 5,
-        "ci_low": 0.182442,
-        "ci_high": 0.199558,
+        "mean": 0.203167,
+        "std": 0.012959,
+        "n": 3,
+        "ci_low": 0.170976,
+        "ci_high": 0.235357,
         "ci_method": "t"
       },
-      "AUROC": {
-        "mean": 0.6582,
-        "std": 0.005586,
-        "n": 5,
-        "ci_low": 0.651264,
-        "ci_high": 0.665136,
+      "Acc": {
+        "mean": 0.3924,
+        "std": 0.006582,
+        "n": 3,
+        "ci_low": 0.37605,
+        "ci_high": 0.40875,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.409367,
+        "std": 0.027079,
+        "n": 3,
+        "ci_low": 0.342099,
+        "ci_high": 0.476634,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.1351,
+        "std": 0.009,
+        "n": 3,
+        "ci_low": 0.112743,
+        "ci_high": 0.157457,
         "ci_method": "t"
       }
     }
   },
   "comparisons": {
     "EM": {
-      "delta": 0.006,
-      "n": 5,
+      "delta": 0.005733,
+      "n": 3,
       "treatment": {
-        "mean": 0.217,
-        "std": 0.003536,
-        "n": 5,
-        "ci_low": 0.21261,
-        "ci_high": 0.22139,
+        "mean": 0.217133,
+        "std": 0.00575,
+        "n": 3,
+        "ci_low": 0.202849,
+        "ci_high": 0.231417,
         "ci_method": "t"
       },
       "baseline": {
-        "mean": 0.211,
-        "std": 0.004472,
-        "n": 5,
-        "ci_low": 0.205447,
-        "ci_high": 0.216553,
+        "mean": 0.2114,
+        "std": 0.0057,
+        "n": 3,
+        "ci_low": 0.19724,
+        "ci_high": 0.22556,
         "ci_method": "t"
       },
-      "sigma_seed": 0.004472,
+      "sigma_seed": 0.00575,
       "normality": {
-        "statistic": 0.948855,
-        "p_value": 0.729002,
+        "statistic": 0.999975,
+        "p_value": 0.990412,
         "normal": true,
         "low_power": true,
-        "n": 5,
+        "n": 3,
         "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
       "secondary_test": "wilcoxon",
-      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
-      "p_two_sided": 0.167538,
-      "p_one_sided": 0.083769,
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.226308,
+      "p_one_sided": 0.113154,
       "paired_t": {
-        "delta": 0.006,
-        "t": 1.683641,
-        "df": 4.0,
-        "p_two_sided": 0.167538,
-        "p_one_sided": 0.083769,
-        "n": 5
+        "delta": 0.005733,
+        "t": 1.727009,
+        "df": 2.0,
+        "p_two_sided": 0.226308,
+        "p_one_sided": 0.113154,
+        "n": 3
       },
       "wilcoxon": {
-        "statistic": 1.0,
-        "p_two_sided": 0.25,
-        "p_one_sided": 0.125,
-        "n": 5
+        "statistic": 0.0,
+        "p_two_sided": 0.5,
+        "p_one_sided": 0.25,
+        "n": 3
       },
-      "cohens_d_paired": 0.752947,
-      "cohens_d_pooled": 1.488417,
+      "cohens_d_paired": 0.997089,
+      "cohens_d_pooled": 1.00144,
       "significant_05": false,
       "significant_01": false,
       "marker": "",
@@ -244,226 +260,225 @@
       "marker_two_sided_raw": "",
       "meets_direction": true,
       "meets_p": false,
-      "meets_noise": true,
+      "meets_noise": false,
       "substantiated": false,
-      "reason": "not significant after fdr_bh correction (q_1=0.1117)",
-      "p_two_sided_adjusted": 0.167538,
-      "p_one_sided_adjusted": 0.111692,
+      "reason": "not significant after fdr_bh correction (q_1=0.1509)",
+      "p_two_sided_adjusted": 0.226308,
+      "p_one_sided_adjusted": 0.150872,
       "correction": "fdr_bh",
       "n_tests": 4,
       "significant_05_adjusted": false,
       "significant_01_adjusted": false
     },
-    "F1": {
-      "delta": 0.012,
-      "n": 5,
+    "Acc": {
+      "delta": 0.0229,
+      "n": 3,
       "treatment": {
-        "mean": 0.372,
-        "std": 0.006964,
-        "n": 5,
-        "ci_low": 0.363353,
-        "ci_high": 0.380647,
+        "mean": 0.3924,
+        "std": 0.006582,
+        "n": 3,
+        "ci_low": 0.37605,
+        "ci_high": 0.40875,
         "ci_method": "t"
       },
       "baseline": {
-        "mean": 0.36,
-        "std": 0.005958,
-        "n": 5,
-        "ci_low": 0.352602,
-        "ci_high": 0.367398,
+        "mean": 0.3695,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.361325,
+        "ci_high": 0.377675,
         "ci_method": "t"
       },
-      "sigma_seed": 0.006964,
+      "sigma_seed": 0.006582,
       "normality": {
-        "statistic": 0.867751,
-        "p_value": 0.257436,
+        "statistic": 1.0,
+        "p_value": 1.0,
         "normal": true,
         "low_power": true,
-        "n": 5,
+        "n": 3,
         "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
       "secondary_test": "wilcoxon",
-      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
-      "p_two_sided": 0.003036,
-      "p_one_sided": 0.001518,
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.020033,
+      "p_one_sided": 0.010017,
       "paired_t": {
-        "delta": 0.012,
-        "t": 6.41427,
-        "df": 4.0,
-        "p_two_sided": 0.003036,
-        "p_one_sided": 0.001518,
-        "n": 5
+        "delta": 0.0229,
+        "t": 6.95859,
+        "df": 2.0,
+        "p_two_sided": 0.020033,
+        "p_one_sided": 0.010017,
+        "n": 3
       },
       "wilcoxon": {
         "statistic": 0.0,
-        "p_two_sided": 0.0625,
-        "p_one_sided": 0.03125,
-        "n": 5
+        "p_two_sided": 0.25,
+        "p_one_sided": 0.125,
+        "n": 3
       },
-      "cohens_d_paired": 2.868549,
-      "cohens_d_pooled": 1.85164,
+      "cohens_d_paired": 4.017544,
+      "cohens_d_pooled": 4.400999,
       "significant_05": true,
-      "significant_01": true,
-      "marker": "**",
-      "marker_two_sided": "**",
-      "marker_raw": "**",
-      "marker_two_sided_raw": "**",
+      "significant_01": false,
+      "marker": "*",
+      "marker_two_sided": "*",
+      "marker_raw": "*",
+      "marker_two_sided_raw": "*",
       "meets_direction": true,
       "meets_p": true,
       "meets_noise": true,
       "substantiated": true,
       "reason": "ok",
-      "p_two_sided_adjusted": 0.004048,
-      "p_one_sided_adjusted": 0.003036,
+      "p_two_sided_adjusted": 0.049524,
+      "p_one_sided_adjusted": 0.040068,
       "correction": "fdr_bh",
       "n_tests": 4,
       "significant_05_adjusted": true,
-      "significant_01_adjusted": true
+      "significant_01_adjusted": false
     },
-    "Refusal_F1": {
-      "delta": -0.073,
-      "n": 5,
+    "F1": {
+      "delta": 0.017167,
+      "n": 3,
       "treatment": {
-        "mean": 0.191,
-        "std": 0.006892,
-        "n": 5,
-        "ci_low": 0.182442,
-        "ci_high": 0.199558,
+        "mean": 0.378767,
+        "std": 0.005505,
+        "n": 3,
+        "ci_low": 0.365092,
+        "ci_high": 0.392441,
         "ci_method": "t"
       },
       "baseline": {
-        "mean": 0.264,
-        "std": 0.004472,
-        "n": 5,
-        "ci_low": 0.258447,
-        "ci_high": 0.269553,
+        "mean": 0.3616,
+        "std": 0.00378,
+        "n": 3,
+        "ci_low": 0.352209,
+        "ci_high": 0.370991,
         "ci_method": "t"
       },
-      "sigma_seed": 0.006892,
+      "sigma_seed": 0.005505,
       "normality": {
-        "statistic": 0.928264,
-        "p_value": 0.584579,
+        "statistic": 0.87384,
+        "p_value": 0.306498,
         "normal": true,
         "low_power": true,
-        "n": 5,
+        "n": 3,
         "note": "Shapiro-Wilk (low power at N<=5)"
       },
       "primary_test": "paired_t",
       "secondary_test": "wilcoxon",
-      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
-      "p_two_sided": 1e-06,
-      "p_one_sided": 1.0,
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.041556,
+      "p_one_sided": 0.020778,
       "paired_t": {
-        "delta": -0.073,
-        "t": -55.988444,
-        "df": 4.0,
-        "p_two_sided": 1e-06,
-        "p_one_sided": 1.0,
-        "n": 5
+        "delta": 0.017167,
+        "t": 4.751238,
+        "df": 2.0,
+        "p_two_sided": 0.041556,
+        "p_one_sided": 0.020778,
+        "n": 3
       },
       "wilcoxon": {
         "statistic": 0.0,
-        "p_two_sided": 0.0625,
-        "p_one_sided": 1.0,
-        "n": 5
+        "p_two_sided": 0.25,
+        "p_one_sided": 0.125,
+        "n": 3
       },
-      "cohens_d_paired": -25.038793,
-      "cohens_d_pooled": -12.565679,
+      "cohens_d_paired": 2.743128,
+      "cohens_d_pooled": 3.635516,
       "significant_05": true,
-      "significant_01": true,
+      "significant_01": false,
+      "marker": "*",
+      "marker_two_sided": "",
+      "marker_raw": "*",
+      "marker_two_sided_raw": "*",
+      "meets_direction": true,
+      "meets_p": true,
+      "meets_noise": true,
+      "substantiated": true,
+      "reason": "ok",
+      "p_two_sided_adjusted": 0.055408,
+      "p_one_sided_adjusted": 0.041556,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": false,
+      "significant_01_adjusted": false
+    },
+    "Refusal_F1": {
+      "delta": -0.0608,
+      "n": 3,
+      "treatment": {
+        "mean": 0.203167,
+        "std": 0.012959,
+        "n": 3,
+        "ci_low": 0.170976,
+        "ci_high": 0.235357,
+        "ci_method": "t"
+      },
+      "baseline": {
+        "mean": 0.263967,
+        "std": 0.021851,
+        "n": 3,
+        "ci_low": 0.209686,
+        "ci_high": 0.318247,
+        "ci_method": "t"
+      },
+      "sigma_seed": 0.021851,
+      "normality": {
+        "statistic": 0.831673,
+        "p_value": 0.192594,
+        "normal": true,
+        "low_power": true,
+        "n": 3,
+        "note": "Shapiro-Wilk (low power at N<=5)"
+      },
+      "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.024762,
+      "p_one_sided": 0.987619,
+      "paired_t": {
+        "delta": -0.0608,
+        "t": -6.236198,
+        "df": 2.0,
+        "p_two_sided": 0.024762,
+        "p_one_sided": 0.987619,
+        "n": 3
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "p_two_sided": 0.25,
+        "p_one_sided": 1.0,
+        "n": 3
+      },
+      "cohens_d_paired": -3.600471,
+      "cohens_d_pooled": -3.38461,
+      "significant_05": true,
+      "significant_01": false,
       "marker": "",
-      "marker_two_sided": "**",
+      "marker_two_sided": "*",
       "marker_raw": "",
-      "marker_two_sided_raw": "**",
+      "marker_two_sided_raw": "*",
       "meets_direction": false,
       "meets_p": false,
       "meets_noise": true,
       "substantiated": false,
       "reason": "treatment not better",
-      "p_two_sided_adjusted": 4e-06,
-      "p_one_sided_adjusted": 1.0,
+      "p_two_sided_adjusted": 0.049524,
+      "p_one_sided_adjusted": 0.987619,
       "correction": "fdr_bh",
       "n_tests": 4,
       "significant_05_adjusted": true,
-      "significant_01_adjusted": true
-    },
-    "AUROC": {
-      "delta": 0.0142,
-      "n": 5,
-      "treatment": {
-        "mean": 0.6582,
-        "std": 0.005586,
-        "n": 5,
-        "ci_low": 0.651264,
-        "ci_high": 0.665136,
-        "ci_method": "t"
-      },
-      "baseline": {
-        "mean": 0.644,
-        "std": 0.004301,
-        "n": 5,
-        "ci_low": 0.638659,
-        "ci_high": 0.649341,
-        "ci_method": "t"
-      },
-      "sigma_seed": 0.005586,
-      "normality": {
-        "statistic": 0.915633,
-        "p_value": 0.502168,
-        "normal": true,
-        "low_power": true,
-        "n": 5,
-        "note": "Shapiro-Wilk (low power at N<=5)"
-      },
-      "primary_test": "paired_t",
-      "secondary_test": "wilcoxon",
-      "power_note": "N=5 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
-      "p_two_sided": 0.000292,
-      "p_one_sided": 0.000146,
-      "paired_t": {
-        "delta": 0.0142,
-        "t": 11.833333,
-        "df": 4.0,
-        "p_two_sided": 0.000292,
-        "p_one_sided": 0.000146,
-        "n": 5
-      },
-      "wilcoxon": {
-        "statistic": 0.0,
-        "p_two_sided": 0.0625,
-        "p_one_sided": 0.03125,
-        "n": 5
-      },
-      "cohens_d_paired": 5.292028,
-      "cohens_d_pooled": 2.848559,
-      "significant_05": true,
-      "significant_01": true,
-      "marker": "**",
-      "marker_two_sided": "**",
-      "marker_raw": "**",
-      "marker_two_sided_raw": "**",
-      "meets_direction": true,
-      "meets_p": true,
-      "meets_noise": true,
-      "substantiated": true,
-      "reason": "ok",
-      "p_two_sided_adjusted": 0.000584,
-      "p_one_sided_adjusted": 0.000584,
-      "correction": "fdr_bh",
-      "n_tests": 4,
-      "significant_05_adjusted": true,
-      "significant_01_adjusted": true
+      "significant_01_adjusted": false
     }
   },
   "claim": "Margin Weighting outperforms Vanilla DPO",
   "claim_verdict": "trade-off",
   "substantiated_metrics": [
-    "F1",
-    "AUROC"
+    "Acc",
+    "F1"
   ],
   "contradicted_metrics": [
     "Refusal_F1"
-  ],
-  "_WARNING": "SYNTHETIC EXAMPLE - generated from a fabricated fixture, NOT real experimental results. Do not cite these numbers. Re-run on the canonical per-seed results to obtain genuine statistics."
+  ]
 }

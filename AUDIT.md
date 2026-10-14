@@ -31,6 +31,26 @@ significance gate), `scripts/aggregate_seeds.py`, `scripts/run_multiseed_eval.sh
 and `--seed/--data-seed/--full-determinism` plumbing through
 `scripts/train_vr_dpo.py`, `src/trainer.py` and the evaluation entry points.
 
+**Fix (Table 1 specifically)**: the headline ablation could not be repaired by the
+generic pipeline alone, because that pipeline trains its own `proposed` /
+`vanilla_dpo` pair rather than the three arms of the paper's Table 1. The
+replication therefore re-runs the *identical* Point-1 protocol once per seed:
+
+* `scripts/run_multiseed_ablation.sh` — trains `vanilla_dpo` / `margin_only` /
+  `margin_nll` for each seed under `checkpoints/multiseed/<arm>_s<seed>/`, with
+  `--resume` + a retry loop (the WSL VM is torn down under load, so progress must
+  be incremental);
+* `scripts/multiseed_ablation_eval.py` — scores each (arm, seed) adapter with the
+  **same metric functions** `evaluation/eval_ablation_point1.py` uses, and merges
+  the rows into `evaluation/results/multiseed/ablation_per_seed.json`;
+* `scripts/statistical_evaluation.py` — paired *t*-test **and** Wilcoxon
+  side-by-side, Shapiro–Wilk screen, Cohen's *d*, Student-t/bootstrap 95 % CIs,
+  and FDR-BH correction across the reported metrics, writing
+  `results/multi_seed_report.md` + `results/multi_seed_comparison.json`.
+
+Any table that remains single-seed must keep the label; the replication covers
+Table 1, which is where the sub-σ claim lived.
+
 ---
 
 ## Flaw 2 — Multilingual collapse (DuReader EM ≈ 0, ViQuAD abstention ≈ chance)

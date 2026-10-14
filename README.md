@@ -375,6 +375,22 @@ CORRECTION=bonferroni bash scripts/run_multiseed_eval.sh # conservative FWER (de
 mkdir -p logs && JID=$(sbatch --parsable scripts/run_multiseed_eval.slurm)
 sbatch --dependency=afterok:$JID scripts/run_multiseed_eval.slurm aggregate
 
+# --- Multi-seed replication of Table 1 (the ViQuAD ablation, 3 arms x N seeds).
+#     Same protocol as scripts/run_ablation_point1.sh, repeated per seed; the
+#     metric code is imported from evaluation.eval_ablation_point1 so rows stay
+#     comparable with the single-run table.
+bash scripts/run_multiseed_ablation.sh                   # 3 seeds x 3 arms
+SEEDS="42 1337 2024 7 99" bash scripts/run_multiseed_ablation.sh
+ARMS="vanilla_dpo margin_only" bash scripts/run_multiseed_ablation.sh
+#  -> checkpoints/multiseed/<arm>_s<seed>/final
+python -m scripts.multiseed_ablation_eval                # per-seed metrics (ViQuAD)
+#  -> evaluation/results/multiseed/ablation_per_seed.json (+ _detail.json)
+python -m scripts.statistical_evaluation \
+    --results evaluation/results/multiseed/ablation_per_seed.json \
+    --proposed margin_only --baseline vanilla_dpo \
+    --metrics EM Acc F1 Refusal_F1 --correction fdr_bh --out-dir results
+#  -> results/multi_seed_report.md, results/multi_seed_comparison.json
+
 # --- Statistical layer alone (SciPy): paired t-test AND Wilcoxon reported side
 #     by side, Student-t & bootstrap 95% CIs, Cohen's d, raw + FDR/Bonferroni
 #     adjusted p-values, and a markdown report stating whether
@@ -417,13 +433,17 @@ instead of raising, so a long run cannot die mid-epoch.
 New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
 `evaluation/calibration.py`, `src/gradient_balancing.py`, `src/context_verifier.py`,
 `src/lora_config.py`, `src/lang_balancing.py`, `scripts/statistical_evaluation.py`
-(SciPy paired tests + `results/multi_seed_report.md`).
+(SciPy paired tests + `results/multi_seed_report.md`), `scripts/multiseed_eval.py`
+and `scripts/multiseed_ablation_eval.py` (per-seed metrics; the latter reuses the
+Point-1 ablation's own metric code) plus the drivers
+`scripts/run_multiseed_eval.sh` / `scripts/run_multiseed_ablation.sh`.
 
 ### Artefact → table map
 
 | Paper artefact | Command | Committed file |
 |---|---|---|
 | Table 1 — ViQuAD preference-optimization ablation | `evaluation.eval_ablation_point1` | `evaluation/results/ablation_point1_results.json` |
+| Table 1 (multi-seed) — Mean ± Std + significance | `scripts.run_multiseed_ablation` + `scripts.multiseed_ablation_eval` | `evaluation/results/multiseed/ablation_per_seed.json`, `results/multi_seed_report.md` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
 | Coverage/risk at τ ∈ {0.3, 0.5, 0.85} | `evaluation.router_tau_sweep` | `evaluation/results/router_tau_sweep_test.json` |
