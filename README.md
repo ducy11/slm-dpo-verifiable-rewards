@@ -391,6 +391,22 @@ python -m scripts.statistical_evaluation \
     --metrics EM Acc F1 Refusal_F1 --correction fdr_bh --out-dir results
 #  -> results/multi_seed_report.md, results/multi_seed_comparison.json
 
+# --- Same protocol for Chinese, scored with the language-aware tokenizer.
+#     The whitespace scorer of the original harness collapses a run of Han
+#     characters into one token, which is why DuReader F1 sat at ~0.06; the
+#     multilingual backend is a measurement instead of a tokenizer artefact.
+LANG=zh CKPT_ROOT=checkpoints/multiseed_zh SEEDS="42" \
+    bash scripts/run_multiseed_ablation.sh
+python -m scripts.multiseed_ablation_eval \
+    --adapter-root checkpoints/multiseed_zh --datasets DuReader \
+    --metric-backend multilingual \
+    --output evaluation/results/multiseed_zh/ablation_per_seed.json
+
+# --- Tokenizer fertility (CPU only): tokens per character/word of the gold
+#     answers, i.e. the tokenizer-imposed ceiling on span metrics.
+python -m evaluation.tokenizer_fertility
+#  -> results/tokenizer_fertility.json
+
 # --- Statistical layer alone (SciPy): paired t-test AND Wilcoxon reported side
 #     by side, Student-t & bootstrap 95% CIs, Cohen's d, raw + FDR/Bonferroni
 #     adjusted p-values, and a markdown report stating whether
@@ -490,8 +506,17 @@ artefact is not misled by a single headline number.
   because no arm pairs the anchor with unweighted DPO the anchor's effect is identified only
   *conditionally on margin weighting*.
 * **Known weak spots.** Vietnamese abstention is close to chance (per-split AUROC 0.518);
-  Chinese span extraction is near zero (0.007) though refusal is strong (0.961); the
-  abstention head overfits (train AUROC 0.799 → validation 0.649, test 0.657).
+  Chinese span extraction is near zero (EM 0.000, F1 0.06) though refusal is strong (0.961);
+  the abstention head overfits (train AUROC 0.799 → validation 0.649, test 0.657).
+  → **Root cause quantified**: the 151,936-token vocabulary is English-dominated, so a
+  Chinese gold answer costs 25.07 tokens (vs 5.09 for English) and none is a single token —
+  see `results/tokenizer_fertility.json`, `python -m evaluation.tokenizer_fertility`, and
+  Section 4.5 of the paper. The Chinese extraction figures are tokenizer-limited; re-score
+  them with `--metric-backend multilingual`.
+* **The reported threshold is fixed.** Every end-to-end number uses τ = 0.5. The router
+  stores a τ calibrated on the validation split (`threshold_objective: "fpr95"` in
+  `configs/moe_config.json`) but no published number uses it, and the calibration is
+  global rather than per-language.
 * **The verifier cannot always separate candidates:** 14.7 % of test pairs have a
   non-positive reward margin (mean margin 0.688). Such pairs were filtered before weighting,
   so the rectified weighting never fires on them.

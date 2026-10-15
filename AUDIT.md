@@ -71,6 +71,22 @@ accent-folded fallback for `vi`), `src/lora_config.py` (config-driven
 `all-linear` / rank-scale / LoRA-MoE per-language adapters),
 `src/lang_balancing.py` (language-balanced sampler + per-language loss scaling).
 
+**Status of the Chinese half**: the language-aware scorer existed but was never
+wired into the table reviewers read, so DuReader EM stayed at `0.000` under the
+whitespace tokenizer while a correct scorer sat unused. Two changes close that:
+
+* `evaluation/tokenizer_fertility.py` quantifies the ceiling the tokenizer
+  imposes (`results/tokenizer_fertility.json`): Chinese costs 0.675 tokens per
+  character against English's 0.254, 25.07 tokens per gold answer against
+  5.09, and **no** Chinese answer is a single token — so a token-exact boundary
+  is 4.9x more expensive there. The paper reports this as
+  Section 4.5 ("Tokenizer Bottleneck").
+* `evaluation/eval_ablation_point1.py` gained
+  `extractive_metrics_multilingual()` and a `metric_backend` switch, and
+  `scripts/multiseed_ablation_eval.py` gained `--metric-backend multilingual`
+  plus `--adapter-root`, so the Chinese arms are scored with the language-aware
+  tokenizer instead of the whitespace one.
+
 ---
 
 ## Flaw 3 — Extraction vs. abstention zero-sum tug-of-war

@@ -13,8 +13,10 @@ import tempfile
 import unittest
 
 from scripts.multiseed_ablation_eval import (
+    ADAPTER_ROOT,
     ADAPTER_TMPL,
     ARMS,
+    METRIC_BACKENDS,
     METRIC_MAP,
     adapter_dir,
     already_scored,
@@ -35,8 +37,15 @@ class TestAdapterLayout(unittest.TestCase):
             "checkpoints/multiseed/margin_only_s42/final",
         )
         self.assertEqual(
-            ADAPTER_TMPL.format(arm="vanilla_dpo", seed=1337),
+            ADAPTER_TMPL.format(root=ADAPTER_ROOT, arm="vanilla_dpo", seed=1337),
             "checkpoints/multiseed/vanilla_dpo_s1337/final",
+        )
+
+    def test_adapter_root_is_overridable(self):
+        """A per-language root keeps a Chinese replication out of the vi tree."""
+        self.assertEqual(
+            adapter_dir("margin_nll", 42, "checkpoints/multiseed_zh"),
+            "checkpoints/multiseed_zh/margin_nll_s42/final",
         )
 
     def test_arm_available_is_false_for_missing_dir(self):
@@ -65,6 +74,10 @@ class TestMetricMap(unittest.TestCase):
             "refusal_precision", "refusal_recall", "refusal_f1",
         }
         self.assertEqual(set(METRIC_MAP.values()), expected)
+
+    def test_metric_backends(self):
+        # 'multilingual' is the language-aware scorer needed for Chinese.
+        self.assertEqual(set(METRIC_BACKENDS), {"legacy", "multilingual"})
 
 
 class TestPayloadMerge(unittest.TestCase):
