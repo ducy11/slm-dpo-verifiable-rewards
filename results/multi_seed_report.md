@@ -1,7 +1,7 @@
 # Multi-Seed Statistical Evaluation
 
-- **Generated:** 2026-10-14T20:37:32+00:00
-- **Input:** `evaluation/results/multiseed/ablation_per_seed.json` (sha256 `f2a93a55a2ca`)
+- **Generated:** 2026-10-14T22:38:26+00:00
+- **Input:** `evaluation/results/multiseed/ablation_per_seed.json` (sha256 `40085419b73a`)
 - **Treatment:** `margin_only`  (Margin-Weighted DPO)
 - **Baseline:** `vanilla_dpo`  (Vanilla DPO)
 - **Seeds (n=3):** 42, 1337, 2024

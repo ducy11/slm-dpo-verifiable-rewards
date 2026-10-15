@@ -467,17 +467,24 @@ margin-weighting / NLL-anchor loss path, the router heads and the Stage-1 artifa
 These are the caveats the paper itself states; they are repeated here so a reader of the
 artefact is not misled by a single headline number.
 
-* **Every number is single-run.** One seed per arm; no variance or confidence interval is
-  reported. The margin-weighting effect (e.g. ViQuAD EM 0.211 → 0.217) is stated as
-  *directional*, not significant.
-  → **Addressed by the `fix/multilingual-dpo-robustness` branch**: see
-  [`AUDIT.md`](AUDIT.md) and Step 5. `scripts/run_multiseed_eval.sh` +
-  `evaluation/statistics.py` now report mean ± std with a paired bootstrap /
-  Welch significance gate (`|Δ| ≥ σ_seed` **and** `p < 0.05`). The numbers below
-  are the *baseline* single-run results and are left unchanged.
+* **The ViQuAD ablation is multi-seed; the rest of the paper is still single-run.** Table 1 is
+  reported as mean ± std over three independent seeds (42, 1337, 2024), with a paired
+  Student's *t*-test and a Wilcoxon signed-rank test side by side, Benjamini–Hochberg
+  correction across the four metrics and α = 0.05. The replication **refutes** the original
+  one-point EM claim: EM 0.211 ± 0.006 → 0.217 ± 0.006 (Δ = +0.006, q₁ = 0.151) is inside
+  seed noise, while the lenient-Accuracy and token-F1 gains (Δ = +0.023 and +0.017,
+  q < 0.05) and the refusal-F1 regression (Δ = −0.061) do hold. The verifier, router and
+  end-to-end numbers remain single-seed and are labelled as such in the paper.
+  → Artefacts: `evaluation/results/multiseed/ablation_per_seed.json`,
+  [`results/multi_seed_report.md`](results/multi_seed_report.md) (margin weighting) and
+  [`results/anchor/multi_seed_report.md`](results/anchor/multi_seed_report.md) (NLL anchor);
+  reproduce with `bash scripts/run_multiseed_ablation.sh` then
+  `bash scripts/run_multiseed_ablation_stats.sh`. See
+  [`AUDIT.md`](AUDIT.md) (Flaw 1) for the mapping from the flaw to these artefacts.
 * **The two mechanisms move in opposite directions.** Margin weighting *lowers* every
-  refusal metric on ViQuAD relative to vanilla DPO (Ref F1 0.264 → 0.191); the NLL anchor
-  then more than doubles Ref F1 (0.191 → 0.441) at a strict-EM cost (0.217 → 0.177). This is
+  refusal metric on ViQuAD relative to vanilla DPO (Ref F1 0.264 ± 0.022 → 0.203 ± 0.013);
+  the NLL anchor then more than doubles Ref F1 (0.203 ± 0.013 → 0.414 ± 0.003) at a strict-EM
+  cost (0.217 ± 0.006 → 0.175 ± 0.003). This is
   a genuine extraction/refusal trade-off, not a free improvement.
 * **Only `α_NLL ∈ {0, 1}` was tested**, so no intermediate operating point is known, and
   because no arm pairs the anchor with unweighted DPO the anchor's effect is identified only

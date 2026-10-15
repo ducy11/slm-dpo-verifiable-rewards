@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-10-14T20:37:32+00:00",
+  "generated_at": "2026-10-14T22:38:26+00:00",
   "provenance": {
     "input_results_file": "evaluation/results/multiseed/ablation_per_seed.json",
-    "input_sha256": "f2a93a55a2ca6b5b37fdc33ac555a7bc1dc0f8e47adfb53cc0fc283ce4dad0d5",
+    "input_sha256": "40085419b73ae3ac5a7e19cf057d43cff0f99f81674cb62235ceee372feb7e36",
     "synthetic_example": false,
     "generator": "scripts/statistical_evaluation.py",
     "declared_seeds": [
@@ -63,6 +63,32 @@
         "Refusal_P": 0.3784,
         "Refusal_R": 0.1261,
         "Refusal_F1": 0.1892
+      }
+    },
+    "margin_nll": {
+      "42": {
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4516,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4118
+      },
+      "1337": {
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4565,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4138
+      },
+      "2024": {
+        "EM": 0.1714,
+        "Acc": 0.36,
+        "F1": 0.3224,
+        "Refusal_P": 0.4526,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4175
       }
     }
   },
@@ -198,6 +224,56 @@
         "n": 3,
         "ci_low": 0.112743,
         "ci_high": 0.157457,
+        "ci_method": "t"
+      }
+    },
+    "margin_nll": {
+      "EM": {
+        "mean": 0.1752,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.167025,
+        "ci_high": 0.183375,
+        "ci_method": "t"
+      },
+      "F1": {
+        "mean": 0.325533,
+        "std": 0.002714,
+        "n": 3,
+        "ci_low": 0.318793,
+        "ci_high": 0.332274,
+        "ci_method": "t"
+      },
+      "Refusal_F1": {
+        "mean": 0.414367,
+        "std": 0.002892,
+        "n": 3,
+        "ci_low": 0.407183,
+        "ci_high": 0.421551,
+        "ci_method": "t"
+      },
+      "Acc": {
+        "mean": 0.3638,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.355625,
+        "ci_high": 0.371975,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.453567,
+        "std": 0.002589,
+        "n": 3,
+        "ci_low": 0.447135,
+        "ci_high": 0.459998,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.3814,
+        "std": 0.005196,
+        "n": 3,
+        "ci_low": 0.368492,
+        "ci_high": 0.394308,
         "ci_method": "t"
       }
     }
