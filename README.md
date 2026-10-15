@@ -513,10 +513,11 @@ artefact is not misled by a single headline number.
   → **Root cause quantified**: the 151,936-token vocabulary is English-dominated, so a
   Chinese gold answer costs 25.07 tokens (vs 5.09 for English) and none is a single token —
   see `results/tokenizer_fertility.json`, `python -m evaluation.tokenizer_fertility`, and
-  Section 4.5 of the paper. **Metric-independent**: re-scored on the same adapter
-  (`evaluation/results/multiseed_zh/ablation_per_seed.json` vs `..._legacy.json`), EM stays
-  0.000 and refusal F1 is unchanged, while token F1 moves 0.0414 → 0.0475 (whitespace →
-  character-level).
+  Section 4.5 of the paper. **Partly a scoring artefact**: on all three trained zh arms
+  (`evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json`) the whitespace scorer
+  reports EM = 0 everywhere, while a character-level scorer recovers EM 0.007–0.014 and F1
+  0.048–0.064 (vs 0.041–0.057). Refusal metrics are identical either way, and both scorers
+  agree the magnitude is negligible — the *claim* holds, the old "EM = 0" wording did not.
 * **The reported threshold is fixed.** Every end-to-end number uses τ = 0.5. The router
   stores a τ calibrated on the validation split (`threshold_objective: "fpr95"` in
   `configs/moe_config.json`) but no published number uses it, and the calibration is

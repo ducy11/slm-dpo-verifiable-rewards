@@ -86,13 +86,25 @@ whitespace tokenizer while a correct scorer sat unused. Two changes close that:
   `scripts/multiseed_ablation_eval.py` gained `--metric-backend multilingual`
   plus `--adapter-root`, so the Chinese arms are scored with the language-aware
   tokenizer instead of the whitespace one.
-* **Measured, on the same adapter** (`checkpoints/multiseed_zh/vanilla_dpo_s42`,
-  DuReader, seed 42): EM `0.000` and refusal P/F1 unchanged under both scorers;
-  token F1 `0.0414` (whitespace) vs `0.0475` (character-level). The
-  character-level scorer is mildly more generous but the conclusion —
-  *the 0.5B backbone produces no usable Chinese span* — is metric-independent.
+* **Measured on all three trained arms** (`checkpoints/multiseed_zh/*_s42`,
+  DuReader, seed 42), same generations under both scorers:
+
+  | arm | scorer | EM | F1 | Ref F1 |
+  |---|---|---|---|---|
+  | vanilla_dpo | whitespace | 0.000 | 0.0414 | 0.6288 |
+  | vanilla_dpo | character-level | 0.000 | 0.0475 | 0.6288 |
+  | margin_only | whitespace | 0.000 | 0.0499 | 0.6311 |
+  | margin_only | character-level | 0.0141 | 0.0635 | 0.6311 |
+  | margin_nll | whitespace | 0.000 | 0.0565 | 0.6321 |
+  | margin_nll | character-level | 0.0070 | 0.0600 | 0.6321 |
+
+  The whitespace scorer reports `EM = 0` for *every* arm; the character-level
+  scorer recovers `0.007`–`0.014`, i.e. it was hiding real (if small) Chinese
+  span copying. Refusal metrics are identical because the generations are
+  unchanged. Both scorers agree the magnitude is negligible
+  (`F1 <= 0.064`), so the *claim* stands while the old "EM = 0" wording did not.
   Artefacts: `evaluation/results/multiseed_zh/ablation_per_seed.json` and
-  `..._legacy.json`; reported as Section 4.5 of the paper.
+  `..._legacy.json`; reported as Section 4.5 / Table 4 of the paper.
 
 ---
 

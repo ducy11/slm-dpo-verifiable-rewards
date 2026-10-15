@@ -1,26 +1,47 @@
 {
   "generated_from": "evaluation/results/multiseed_zh/ablation_per_seed_legacy.json",
   "rows": {
-    "vanilla_dpo_s42/DuReader": {
-      "arm": "vanilla_dpo",
+    "margin_only_s42/DuReader": {
+      "arm": "margin_only",
       "seed": 42,
       "dataset": "DuReader",
-      "adapter": "checkpoints/multiseed_zh/vanilla_dpo_s42/final",
+      "adapter": "checkpoints/multiseed_zh/margin_only_s42/final",
       "metric_backend": "legacy",
       "n_answerable": 142,
       "n_impossible": 207,
       "extractive_em": 0.0,
-      "extractive_acc": 0.0211,
-      "extractive_f1": 0.0414,
-      "refusal_precision": 0.6157,
-      "refusal_recall": 0.6425,
-      "refusal_f1": 0.6288,
-      "refusal_tp": 133,
+      "extractive_acc": 0.0423,
+      "extractive_f1": 0.0499,
+      "refusal_precision": 0.6341,
+      "refusal_recall": 0.628,
+      "refusal_f1": 0.6311,
+      "refusal_tp": 130,
+      "refusal_fp": 75,
+      "refusal_fn": 77,
+      "refusal_tn": 67,
+      "average_margin": 0.4472,
+      "average_margin_vs_rejected": 0.2962
+    },
+    "margin_nll_s42/DuReader": {
+      "arm": "margin_nll",
+      "seed": 42,
+      "dataset": "DuReader",
+      "adapter": "checkpoints/multiseed_zh/margin_nll_s42/final",
+      "metric_backend": "legacy",
+      "n_answerable": 142,
+      "n_impossible": 207,
+      "extractive_em": 0.0,
+      "extractive_acc": 0.0493,
+      "extractive_f1": 0.0565,
+      "refusal_precision": 0.6175,
+      "refusal_recall": 0.6473,
+      "refusal_f1": 0.6321,
+      "refusal_tp": 134,
       "refusal_fp": 83,
-      "refusal_fn": 74,
+      "refusal_fn": 73,
       "refusal_tn": 59,
-      "average_margin": 0.4477,
-      "average_margin_vs_rejected": 0.2968
+      "average_margin": 0.4501,
+      "average_margin_vs_rejected": 0.2992
     }
   }
 }
