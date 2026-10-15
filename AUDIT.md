@@ -86,6 +86,13 @@ whitespace tokenizer while a correct scorer sat unused. Two changes close that:
   `scripts/multiseed_ablation_eval.py` gained `--metric-backend multilingual`
   plus `--adapter-root`, so the Chinese arms are scored with the language-aware
   tokenizer instead of the whitespace one.
+* **Measured, on the same adapter** (`checkpoints/multiseed_zh/vanilla_dpo_s42`,
+  DuReader, seed 42): EM `0.000` and refusal P/F1 unchanged under both scorers;
+  token F1 `0.0414` (whitespace) vs `0.0475` (character-level). The
+  character-level scorer is mildly more generous but the conclusion —
+  *the 0.5B backbone produces no usable Chinese span* — is metric-independent.
+  Artefacts: `evaluation/results/multiseed_zh/ablation_per_seed.json` and
+  `..._legacy.json`; reported as Section 4.5 of the paper.
 
 ---
 

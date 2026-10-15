@@ -460,6 +460,8 @@ Point-1 ablation's own metric code) plus the drivers
 |---|---|---|
 | Table 1 — ViQuAD preference-optimization ablation | `evaluation.eval_ablation_point1` | `evaluation/results/ablation_point1_results.json` |
 | Table 1 (multi-seed) — Mean ± Std + significance | `scripts.run_multiseed_ablation` + `scripts.multiseed_ablation_eval` | `evaluation/results/multiseed/ablation_per_seed.json`, `results/multi_seed_report.md` |
+| Section 4.5 — tokenizer fertility | `evaluation.tokenizer_fertility` | `results/tokenizer_fertility.json` |
+| Section 4.5 — Chinese re-score, both scorers | `scripts.multiseed_ablation_eval --metric-backend multilingual --adapter-root checkpoints/multiseed_zh` | `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
 | Coverage/risk at τ ∈ {0.3, 0.5, 0.85} | `evaluation.router_tau_sweep` | `evaluation/results/router_tau_sweep_test.json` |
@@ -511,8 +513,10 @@ artefact is not misled by a single headline number.
   → **Root cause quantified**: the 151,936-token vocabulary is English-dominated, so a
   Chinese gold answer costs 25.07 tokens (vs 5.09 for English) and none is a single token —
   see `results/tokenizer_fertility.json`, `python -m evaluation.tokenizer_fertility`, and
-  Section 4.5 of the paper. The Chinese extraction figures are tokenizer-limited; re-score
-  them with `--metric-backend multilingual`.
+  Section 4.5 of the paper. **Metric-independent**: re-scored on the same adapter
+  (`evaluation/results/multiseed_zh/ablation_per_seed.json` vs `..._legacy.json`), EM stays
+  0.000 and refusal F1 is unchanged, while token F1 moves 0.0414 → 0.0475 (whitespace →
+  character-level).
 * **The reported threshold is fixed.** Every end-to-end number uses τ = 0.5. The router
   stores a τ calibrated on the validation split (`threshold_objective: "fpr95"` in
   `configs/moe_config.json`) but no published number uses it, and the calibration is

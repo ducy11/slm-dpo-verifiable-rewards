@@ -1,0 +1,17 @@
+{
+  "seeds": [
+    42
+  ],
+  "results": {
+    "vanilla_dpo": {
+      "42": {
+        "EM": 0.0,
+        "Acc": 0.0211,
+        "F1": 0.0414,
+        "Refusal_P": 0.6157,
+        "Refusal_R": 0.6425,
+        "Refusal_F1": 0.6288
+      }
+    }
+  }
+}

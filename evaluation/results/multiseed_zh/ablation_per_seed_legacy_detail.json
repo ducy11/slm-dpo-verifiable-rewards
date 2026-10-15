@@ -1,0 +1,26 @@
+{
+  "generated_from": "evaluation/results/multiseed_zh/ablation_per_seed_legacy.json",
+  "rows": {
+    "vanilla_dpo_s42/DuReader": {
+      "arm": "vanilla_dpo",
+      "seed": 42,
+      "dataset": "DuReader",
+      "adapter": "checkpoints/multiseed_zh/vanilla_dpo_s42/final",
+      "metric_backend": "legacy",
+      "n_answerable": 142,
+      "n_impossible": 207,
+      "extractive_em": 0.0,
+      "extractive_acc": 0.0211,
+      "extractive_f1": 0.0414,
+      "refusal_precision": 0.6157,
+      "refusal_recall": 0.6425,
+      "refusal_f1": 0.6288,
+      "refusal_tp": 133,
+      "refusal_fp": 83,
+      "refusal_fn": 74,
+      "refusal_tn": 59,
+      "average_margin": 0.4477,
+      "average_margin_vs_rejected": 0.2968
+    }
+  }
+}
