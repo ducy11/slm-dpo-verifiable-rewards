@@ -1,0 +1,96 @@
+{
+  "objectives": [
+    "F1",
+    "Refusal_F1"
+  ],
+  "maximize": true,
+  "mode": "grid",
+  "all_points": [
+    {
+      "gamma": 0.0,
+      "alpha": 0.0,
+      "key": "g0_a0",
+      "metrics": {
+        "EM": 0.2114,
+        "Acc": 0.3695,
+        "F1": 0.3616,
+        "Refusal_P": 0.436833,
+        "Refusal_R": 0.1892,
+        "Refusal_F1": 0.263967,
+        "H_Macro": 0.305165
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.0,
+      "key": "g1_a0",
+      "metrics": {
+        "EM": 0.217133,
+        "Acc": 0.3924,
+        "F1": 0.378767,
+        "Refusal_P": 0.409367,
+        "Refusal_R": 0.1351,
+        "Refusal_F1": 0.203167,
+        "H_Macro": 0.264473
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 1.0,
+      "key": "g1_a1",
+      "metrics": {
+        "EM": 0.1752,
+        "Acc": 0.3638,
+        "F1": 0.325533,
+        "Refusal_P": 0.453567,
+        "Refusal_R": 0.3814,
+        "Refusal_F1": 0.414367,
+        "H_Macro": 0.364617
+      }
+    }
+  ],
+  "frontier": [
+    {
+      "gamma": 0.0,
+      "alpha": 0.0,
+      "key": "g0_a0",
+      "metrics": {
+        "EM": 0.2114,
+        "Acc": 0.3695,
+        "F1": 0.3616,
+        "Refusal_P": 0.436833,
+        "Refusal_R": 0.1892,
+        "Refusal_F1": 0.263967,
+        "H_Macro": 0.305165
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.0,
+      "key": "g1_a0",
+      "metrics": {
+        "EM": 0.217133,
+        "Acc": 0.3924,
+        "F1": 0.378767,
+        "Refusal_P": 0.409367,
+        "Refusal_R": 0.1351,
+        "Refusal_F1": 0.203167,
+        "H_Macro": 0.264473
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 1.0,
+      "key": "g1_a1",
+      "metrics": {
+        "EM": 0.1752,
+        "Acc": 0.3638,
+        "F1": 0.325533,
+        "Refusal_P": 0.453567,
+        "Refusal_R": 0.3814,
+        "Refusal_F1": 0.414367,
+        "H_Macro": 0.364617
+      }
+    }
+  ]
+}

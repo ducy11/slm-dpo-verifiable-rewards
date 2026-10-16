@@ -422,6 +422,26 @@ RESULTS=evaluation/results/pareto/points.json \
   bash scripts/run_pareto_frontier.sh --offline           # frontier from cached metrics
 #  -> evaluation/results/pareto/pareto.{json,md}
 
+# --- Same sweep, spread over the ablation evaluator so every grid point is
+#     scored with the same metric code as Table 1. The ablation arms already
+#     trained are the (gamma 1, alpha 0) and (gamma 1, alpha 1) points and are
+#     NOT retrained: `power` with gamma = 1 reproduces `linear`, and uniform
+#     weights are `margin-mode none`.
+POINTS="g0_a1:0:1 g1_a0.25:1:0.25 g1_a0.5:1:0.5 g2_a1:2:1" \
+    bash scripts/run_pareto_points.sh
+python -m scripts.multiseed_ablation_eval \
+    --adapter-root checkpoints/pareto --arms g0_a1 g1_a0.25 g1_a0.5 g2_a1 \
+    --datasets ViQuAD --metric-backend legacy \
+    --output evaluation/results/pareto/points_per_seed.json
+python -m scripts.pareto_points \
+    --inputs evaluation/results/multiseed/ablation_per_seed.json \
+             evaluation/results/pareto/points_per_seed.json \
+    --output evaluation/results/pareto/points.json
+#  -> .../points.json (flat, for pareto_sweep) and .../points_full.json (mean±std)
+python -m scripts.pareto_sweep --gammas 0 1 2 --alphas 0 0.25 0.5 1 \
+    --results evaluation/results/pareto/points.json \
+    --out-dir evaluation/results/pareto
+
 # --- Reference-free pair generation (removes the gold-span reward leak)
 python -m scripts.generate_verifiable_candidates --lang vi --reward-mode context
 
