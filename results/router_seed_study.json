@@ -1,0 +1,309 @@
+{
+  "seeds": [
+    42,
+    1337,
+    2024,
+    7,
+    99
+  ],
+  "train_auroc": {
+    "mean": 0.74106,
+    "std": 0.004297,
+    "n": 5
+  },
+  "val_auroc": {
+    "mean": 0.64774,
+    "std": 0.005484,
+    "n": 5
+  },
+  "test_auroc": {
+    "mean": 0.64932,
+    "std": 0.003995,
+    "n": 5
+  },
+  "gap_train_val": {
+    "mean": 0.09332,
+    "std": 0.009628,
+    "n": 5
+  },
+  "test_abstain_accuracy": {
+    "mean": 0.61356,
+    "std": 0.003566,
+    "n": 5
+  },
+  "test_ece": {
+    "mean": 0.175717,
+    "std": 0.012185,
+    "n": 5
+  },
+  "language_accuracy": {
+    "mean": 1.0,
+    "std": 0.0,
+    "n": 5
+  },
+  "per_language": {
+    "vi": {
+      "auroc": {
+        "mean": 0.5272,
+        "std": 0.009957,
+        "n": 5
+      },
+      "abstain_rate": {
+        "mean": 0.02308,
+        "std": 0.025986,
+        "n": 5
+      },
+      "precision": {
+        "mean": 0.29954,
+        "std": 0.280566,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.02882,
+        "std": 0.037367,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.05122,
+        "std": 0.063883,
+        "n": 5
+      }
+    },
+    "en": {
+      "auroc": {
+        "mean": 0.6203,
+        "std": 0.006723,
+        "n": 5
+      },
+      "abstain_rate": {
+        "mean": 0.5088,
+        "std": 0.053565,
+        "n": 5
+      },
+      "precision": {
+        "mean": 0.46202,
+        "std": 0.009821,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.62446,
+        "std": 0.058348,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.52992,
+        "std": 0.019499,
+        "n": 5
+      }
+    },
+    "zh": {
+      "auroc": {
+        "mean": 0.68928,
+        "std": 0.001585,
+        "n": 5
+      },
+      "abstain_rate": {
+        "mean": 0.68652,
+        "std": 0.044058,
+        "n": 5
+      },
+      "precision": {
+        "mean": 0.68262,
+        "std": 0.013399,
+        "n": 5
+      },
+      "recall": {
+        "mean": 0.78938,
+        "std": 0.037025,
+        "n": 5
+      },
+      "f1": {
+        "mean": 0.73152,
+        "std": 0.010333,
+        "n": 5
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "train_auroc": 0.7387,
+      "val_auroc": 0.6529,
+      "test_auroc": 0.6553,
+      "gap_train_val": 0.0858,
+      "test_abstain_accuracy": 0.6185,
+      "test_ece": 0.192112,
+      "language_accuracy": 1.0,
+      "per_language": {
+        "vi": {
+          "n": 286,
+          "auroc": 0.532,
+          "abstain_rate": 0.007,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "en": {
+          "n": 500,
+          "auroc": 0.6225,
+          "abstain_rate": 0.452,
+          "precision": 0.4735,
+          "recall": 0.5691,
+          "f1": 0.5169
+        },
+        "zh": {
+          "n": 349,
+          "auroc": 0.6877,
+          "abstain_rate": 0.7192,
+          "precision": 0.6733,
+          "recall": 0.8164,
+          "f1": 0.738
+        }
+      }
+    },
+    {
+      "seed": 1337,
+      "train_auroc": 0.7461,
+      "val_auroc": 0.6401,
+      "test_auroc": 0.6463,
+      "gap_train_val": 0.106,
+      "test_abstain_accuracy": 0.6088,
+      "test_ece": 0.164164,
+      "language_accuracy": 1.0,
+      "per_language": {
+        "vi": {
+          "n": 286,
+          "auroc": 0.5314,
+          "abstain_rate": 0.0664,
+          "precision": 0.5263,
+          "recall": 0.0901,
+          "f1": 0.1538
+        },
+        "en": {
+          "n": 500,
+          "auroc": 0.6126,
+          "abstain_rate": 0.566,
+          "precision": 0.4488,
+          "recall": 0.6755,
+          "f1": 0.5393
+        },
+        "zh": {
+          "n": 349,
+          "auroc": 0.6905,
+          "abstain_rate": 0.7106,
+          "precision": 0.6815,
+          "recall": 0.8164,
+          "f1": 0.7429
+        }
+      }
+    },
+    {
+      "seed": 2024,
+      "train_auroc": 0.7447,
+      "val_auroc": 0.6452,
+      "test_auroc": 0.6468,
+      "gap_train_val": 0.0995,
+      "test_abstain_accuracy": 0.6123,
+      "test_ece": 0.169209,
+      "language_accuracy": 1.0,
+      "per_language": {
+        "vi": {
+          "n": 286,
+          "auroc": 0.5094,
+          "abstain_rate": 0.0245,
+          "precision": 0.5714,
+          "recall": 0.036,
+          "f1": 0.0678
+        },
+        "en": {
+          "n": 500,
+          "auroc": 0.622,
+          "abstain_rate": 0.546,
+          "precision": 0.4579,
+          "recall": 0.6649,
+          "f1": 0.5423
+        },
+        "zh": {
+          "n": 349,
+          "auroc": 0.6885,
+          "abstain_rate": 0.6705,
+          "precision": 0.688,
+          "recall": 0.7778,
+          "f1": 0.7302
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "train_auroc": 0.7401,
+      "val_auroc": 0.6474,
+      "test_auroc": 0.6466,
+      "gap_train_val": 0.0927,
+      "test_abstain_accuracy": 0.615,
+      "test_ece": 0.185149,
+      "language_accuracy": 1.0,
+      "per_language": {
+        "vi": {
+          "n": 286,
+          "auroc": 0.5312,
+          "abstain_rate": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "en": {
+          "n": 500,
+          "auroc": 0.6149,
+          "abstain_rate": 0.452,
+          "precision": 0.4602,
+          "recall": 0.5532,
+          "f1": 0.5024
+        },
+        "zh": {
+          "n": 349,
+          "auroc": 0.6914,
+          "abstain_rate": 0.616,
+          "precision": 0.7023,
+          "recall": 0.7295,
+          "f1": 0.7156
+        }
+      }
+    },
+    {
+      "seed": 99,
+      "train_auroc": 0.7357,
+      "val_auroc": 0.6531,
+      "test_auroc": 0.6516,
+      "gap_train_val": 0.0826,
+      "test_abstain_accuracy": 0.6132,
+      "test_ece": 0.167949,
+      "language_accuracy": 1.0,
+      "per_language": {
+        "vi": {
+          "n": 286,
+          "auroc": 0.532,
+          "abstain_rate": 0.0175,
+          "precision": 0.4,
+          "recall": 0.018,
+          "f1": 0.0345
+        },
+        "en": {
+          "n": 500,
+          "auroc": 0.6295,
+          "abstain_rate": 0.528,
+          "precision": 0.4697,
+          "recall": 0.6596,
+          "f1": 0.5487
+        },
+        "zh": {
+          "n": 349,
+          "auroc": 0.6883,
+          "abstain_rate": 0.7163,
+          "precision": 0.668,
+          "recall": 0.8068,
+          "f1": 0.7309
+        }
+      }
+    }
+  ]
+}

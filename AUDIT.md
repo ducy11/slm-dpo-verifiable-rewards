@@ -253,6 +253,33 @@ three-layer aggregation) roughly halves the gap but does not close it — at 0.5
 the answerability signal really is this thin. Temperature scaling on the pooled
 validation split gives `T = 1.29` (ECE 0.037 -> 0.029).
 
+**Seed replication (closes the Table 3 single-seed caveat).** The manuscript
+originally carried a caveat claiming a seed-replicated router would need
+re-training all three language experts (~30 GPU-hours). That is true end-to-end
+but not for the numbers that vary. The abstention head consumes only the frozen
+backbone's cached hidden states plus the ground-truth `is_impossible` label, and
+language routing is a deterministic function of those same frozen states, so the
+head can be re-trained per seed in seconds. `scripts/router_seed_study.py`
+(seeds 42/1337/2024/7/99, `results/router_seed_study.json`) reports:
+
+| quantity | mean ± std over 5 seeds |
+|---|---|
+| train AUROC | 0.7411 ± 0.0043 |
+| validation AUROC | 0.6477 ± 0.0055 |
+| test AUROC | 0.6493 ± 0.0040 |
+| train/validation gap | 0.0933 ± 0.0096 |
+| language-routing accuracy | 1.0000 ± 0.0000 |
+| test AUROC, vi / en / zh | 0.5272 ± 0.0100 / 0.6203 ± 0.0067 / 0.6893 ± 0.0016 |
+| refusal F1 @ τ=0.5, vi / en / zh | 0.0512 ± 0.0639 / 0.5299 ± 0.0195 / 0.7315 ± 0.0103 |
+
+Two consequences. (i) The regularisation gain is not a lucky seed: the gap is
+stable at 0.093 ± 0.010, and the single-seed 0.0862 sits inside one standard
+deviation. (ii) Vietnamese refusal F1 at the global threshold has a standard
+deviation *larger than its own mean*, so τ=0.5 is not merely poor for Vietnamese
+but unstable — which strengthens, rather than weakens, the per-language-τ
+recommendation. Zero variance in language routing confirms the analytical claim
+that it is seed-independent.
+
 **A single global `tau` is wrong per language**, which is the substantive
 finding. On the test split, at the hardcoded `tau = 0.5`:
 
