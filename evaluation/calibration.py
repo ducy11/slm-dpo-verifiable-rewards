@@ -189,10 +189,17 @@ def threshold_for_tpr(
     This is the "FPR@95TPR" operating point: it answers "if I must catch 95 % of
     the unanswerable questions, how often do I wrongly abstain on answerable
     ones?". Returns ``{"tau", "tpr", "fpr"}``.
+
+    The returned ``tau`` is one representable value *below* the ROC threshold, so
+    that the deployed rule ``score > tau`` (``operating_point``, ``expected_cost``)
+    flags exactly the scores the ROC curve counted under ``score >= thr``.
+    Returning ``thr`` verbatim under-delivers the target whenever scores tie at it.
     """
     fpr, tpr, thr = roc_curve(scores, labels)
     idx = int(np.argmax(tpr >= target_tpr))
-    return {"tau": float(thr[idx]), "tpr": float(tpr[idx]), "fpr": float(fpr[idx])}
+    thr_i = float(thr[idx])
+    tau = float(np.nextafter(thr_i, -np.inf)) if np.isfinite(thr_i) else thr_i
+    return {"tau": tau, "tpr": float(tpr[idx]), "fpr": float(fpr[idx])}
 
 
 def fpr_at_tpr(

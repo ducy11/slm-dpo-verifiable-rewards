@@ -322,6 +322,36 @@ but unstable — which strengthens, rather than weakens, the per-language-τ
 recommendation. Zero variance in language routing confirms the analytical claim
 that it is seed-independent.
 
+**Calibrated operating points, same five seeds (closes the mixed-provenance
+comparison).** The paper originally reported a five-seed uncalibrated baseline
+against a *single-seed* calibration, which is not apples-to-apples, and quoted
+2.3% Vietnamese abstention (five-seed head) next to 0.7% (deployed router). The
+study now fits temperature and per-language thresholds inside the same loop, via
+`calibrate_and_score()` (which mirrors `scripts/per_language_calibration.py`
+exactly: same logit difference `z1 - z0`, same 0.95 TPR target):
+
+| operating point | vi | en | zh |
+|---|---|---|---|
+| τ = 0.5 | 0.0512 ± 0.0639 | 0.5299 ± 0.0195 | 0.7315 ± 0.0103 |
+| one global τ* = 0.3520 ± 0.0128 | 0.5632 ± 0.0047 | 0.5769 ± 0.0080 | 0.7488 ± 0.0070 |
+| per-language τ* = 0.3876 ± 0.0075 / 0.3129 ± 0.0141 / 0.3907 ± 0.0569 | 0.5675 ± 0.0025 | 0.5764 ± 0.0054 | 0.7532 ± 0.0094 |
+
+Test refusal F1, mean ± std over five seeds. The conclusion is unchanged and now
+internally consistent: calibration recovers Vietnamese refusal completely
+(0.05 → 0.57) while the per-language gain over one global τ is small
+(+0.004 vi, −0.001 en, +0.004 zh), and abstention rate at τ = 0.5 is
+2.3 ± 2.6% (vi), 50.9 ± 5.4% (en), 68.7 ± 4.4% (zh) against impossible shares of
+38.8% / 37.6% / 59.3%.
+
+**Bug found while building this.** `threshold_for_tpr` returned the ROC threshold
+verbatim, but `roc_curve` counts a positive at `score >= thr` while the deployed
+scorer flags at `score > tau` (`operating_point`, `expected_cost`). With ties at
+the threshold the fitted τ therefore under-delivered its TPR target. It now
+returns `nextafter(thr, -inf)`. No reported figure moved (the real probability
+vectors have no ties at τ), which is the check that it was a latent edge case and
+not a silent mismeasurement; `tests/test_router_seed_study.py` pins the
+invariant.
+
 **A single global `tau` is wrong per language**, which is the substantive
 finding. On the test split, at the hardcoded `tau = 0.5`:
 
