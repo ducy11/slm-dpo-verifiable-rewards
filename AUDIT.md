@@ -352,6 +352,75 @@ vectors have no ties at τ), which is the check that it was a latent edge case a
 not a silent mismeasurement; `tests/test_router_seed_study.py` pins the
 invariant.
 
+## Flaw 4b — the router's input depended on the batch, not on the prompt
+
+Found while fixing the residual "reported operating point is uncalibrated" item.
+
+**The bug.** Both hidden-state paths pooled with `h.float().mean(dim=1)`, which
+averages over *every* sequence position including left-padding. The number of pad
+tokens a row receives is set by the longest prompt in its batch, so the pooled
+vector was a function of batching. Measured by
+`scripts/hidden_pooling_check.py` on the ViQuAD test split (24 prompts):
+
+| pooling | max abs difference, batch 8 vs 32 | relative |
+|---|---|---|
+| `mean(dim=1)` (old) | **24.32** | 1.2e-01 |
+| masked mean | 0.639 | 3.7e-03 |
+| masked mean + mask-derived `position_ids` | **0.380** | 2.2e-03 |
+
+against a mean magnitude of 1.1, and 2.2e-03 is the bf16 resolution — i.e. the
+corrected form is batch-invariant up to rounding.
+
+**Why it mattered.** `train_abstention_router` extracts at
+`--hidden-batch-size 8`, while `MoEEngine` chunks at 32. The deployed router was
+therefore scored, in Table 3, on a representation it was never trained on: at
+τ = 0.5 the old pipeline reported 519 abstentions and a Vietnamese abstain rate
+of 12.9%, while the batch-8 representation the router actually learned gives
+0.7%. The second half of the bug is `position_ids`: Qwen2 defaults to
+`arange(seq_len)`, so with left padding every real token's RoPE phase shifted by
+the pad count.
+
+**The fix.** `src/moe_router.pool_last_layers` and `position_ids_from_mask` are
+now the single implementation, called by both `extract_hidden` and
+`MoEEngine.pooled_hidden_states`. The cache filename carries
+`POOL_SCHEMA = "masked"`, so a stale unmasked cache is invalidated rather than
+silently reused as if it came from the current code.
+
+**Consequences, measured after re-extraction and retraining** (the representation
+change invalidates the old head, so the router was retrained from the corrected
+cached states and all downstream artefacts regenerated):
+
+| quantity | before (unmasked) | after (masked) |
+|---|---|---|
+| train AUROC | 0.7411 ± 0.0043 | 0.7642 ± 0.0037 |
+| validation AUROC | 0.6477 ± 0.0055 | 0.6728 ± 0.0018 |
+| test AUROC | 0.6493 ± 0.0040 | 0.6582 ± 0.0020 |
+| train/val gap | 0.0933 ± 0.0096 | 0.0913 ± 0.0041 |
+| test AUROC vi / en / zh | 0.5272 / 0.6203 / 0.6893 | 0.5310 / 0.6324 / 0.7013 |
+| per-language τ* | 0.388 / 0.313 / 0.391 | 0.373 / 0.322 / 0.380 |
+| temperature T | 1.25 ± 0.04 | 1.19 ± 0.06 |
+| Table 3 matrix @ τ=0.5 | [[151,0,0,24],[0,188,0,124],[0,0,63,79],[98,76,40,292]] | [[174,0,0,1],[0,186,0,126],[0,0,68,74],[109,72,38,287]] |
+
+Every qualitative conclusion survives: routing is still exact, Vietnamese
+abstention is still chance (0.531), the gap is still roughly halved but not
+closed, and calibration still recovers Vietnamese refusal (0.04 → 0.56). One
+finding got weaker and is now stated as measured: temperature scaling no longer
+improves ECE on the deployed router's calibration split (0.050 → 0.055, was
+0.037 → 0.029), so the paper says calibration buys the *threshold*, not sharper
+probabilities.
+
+**Residual point closed.** Table 3 now names its operating point and quantifies
+the alternative: τ = 0.5 gives branch accuracy 0.630 and abstention F1 0.578,
+while the calibrated per-language thresholds reach F1 0.636 but over-refuse
+(87.1% abstention, accuracy 0.520). τ = 0.5 therefore carries the end-to-end
+figures as an *informed* choice — it is the better branch-accuracy point — and
+τ* is reported as the high-recall alternative, instead of the choice being left
+implicit. Artefact: `results/confusion_at_operating_point.json`.
+
+**Guard.** `tests/test_hidden_pooling.py` pins the masked/position-aware form,
+asserts the two production call sites cannot regress to the unmasked mean, and
+checks the cache schema is in the filename.
+
 **A single global `tau` is wrong per language**, which is the substantive
 finding. On the test split, at the hardcoded `tau = 0.5`:
 

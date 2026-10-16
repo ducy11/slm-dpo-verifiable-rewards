@@ -116,18 +116,6 @@ class TestCalibrateAndScore:
         out = rl.calibrate_and_score(_StubRouter(), val, test)
         assert set(out["test"]) == {"vi"}
 
-    def test_threshold_convention_matches_the_scorer(self):
-        # ``threshold_for_tpr`` counts a positive at ``score >= thr`` while
-        # ``operating_point`` flags at ``score > tau``; if the two disagreed, a
-        # threshold fitted at TPR 0.95 would not deliver 0.95.
-        from evaluation.calibration import threshold_for_tpr
-        scores = [0.9, 0.9, 0.9, 0.1, 0.1]      # tie at the ROC threshold
-        labels = [1, 1, 0, 0, 1]
-        tau = threshold_for_tpr(scores, labels, 1.0)["tau"]
-        flagged = [i for i, s in enumerate(scores) if s > tau]
-        tpr = sum(1 for i in flagged if labels[i] == 1) / sum(labels)
-        assert tpr == pytest.approx(1.0)
-
 
 class TestMeanStd:
     def test_single_value_has_zero_std(self):

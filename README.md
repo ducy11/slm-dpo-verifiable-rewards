@@ -485,6 +485,8 @@ Point-1 ablation's own metric code) plus the drivers
 | Section 4.4 — gold-span vs reference-free verifier | `scripts.verifier_leakage_audit` | `results/verifier_leakage.json` |
 | Section 4.5 — per-language abstention calibration | `scripts.train_abstention_router`, `scripts.per_language_calibration` | `outputs/dpo_lora_moe_qwen2_5_0_5b/router/router_report.json`, `results/per_language_calibration.json` |
 | Section 4.5 — abstention-head seed study (5 seeds) | `scripts.router_seed_study` | `results/router_seed_study.json` |
+| Section 4.5 — confusion matrix at a stated operating point | `scripts.confusion_at_operating_point` | `results/confusion_at_operating_point.json` |
+| Pooling batch-invariance measurement | `scripts.hidden_pooling_check` | (prints; see `AUDIT.md`, Flaw 4b) |
 | Section 4.5 — tokenizer fertility + Chinese re-score | `evaluation.tokenizer_fertility`, `scripts.multiseed_ablation_eval --metric-backend multilingual` | `results/tokenizer_fertility.json`, `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
 | Section 4.6 — ROUGE-L (token + character granularity) | `scripts.rouge_l_ablation` | `results/rouge_l_ablation.json`, `evaluation/results/responses/*.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
