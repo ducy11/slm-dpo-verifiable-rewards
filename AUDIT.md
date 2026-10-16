@@ -104,7 +104,7 @@ whitespace tokenizer while a correct scorer sat unused. Two changes close that:
   unchanged. Both scorers agree the magnitude is negligible
   (`F1 <= 0.064`), so the *claim* stands while the old "EM = 0" wording did not.
   Artefacts: `evaluation/results/multiseed_zh/ablation_per_seed.json` and
-  `..._legacy.json`; reported as Section 4.5 / Table 4 of the paper.
+  `..._legacy.json`; reported as the two-scorer table of Section 4.5.
 
 ---
 
