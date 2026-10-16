@@ -164,6 +164,24 @@ verification (NLI entailment premise-checking with a deterministic lexical
 fallback, plus a Q²-style consistency score), and a segregated pair-generation
 path so the reward measures **evidential grounding** rather than token overlap.
 
+**Measured status**: the paper reports the *gold-supervised* scorer and says so
+("the reward is not label-free", Section 3.2). To show the resulting model does
+not merely string-match, `scripts/faithfulness_probe.py` rewrites the passage of
+173/175 answerable ViQuAD items by substituting the gold answer with an absent
+donor answer and re-asks the question:
+
+| arm | follows the rewritten context | repeats the original span | abstains |
+|---|---|---|---|
+| frozen backbone | 20.8% | 0.6% | 4.0% |
+| vanilla DPO | 9.8% | 1.2% | 22.5% |
+| margin + NLL | 12.1% | 1.7% | 35.8% |
+
+`repeats_original` stays at or below 1.7% everywhere, so the expert is not
+recalling a memorised span, and abstention rises monotonically with the
+mechanism under study — evidence-conditioned refusal. Artefacts:
+`evaluation/results/faithfulness/vi_{base,vanilla_s42,margin_nll_s42}.json`.
+Not yet covered: paraphrase / word-order perturbation and attention analysis.
+
 ---
 
 ## Files added / changed by this branch

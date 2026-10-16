@@ -1,0 +1,1408 @@
+{
+  "summary": {
+    "adapter": null,
+    "split": "data/preference/dpo_test.jsonl",
+    "seed": 42,
+    "n_items": 173,
+    "em_original": 0.1387,
+    "em_counterfactual": 0.0231,
+    "outcome_counts": {
+      "follows_context": 36,
+      "repeats_original": 1,
+      "refusal": 7,
+      "neither": 129
+    },
+    "outcome_rates": {
+      "follows_context": 0.2081,
+      "repeats_original": 0.0058,
+      "refusal": 0.0405,
+      "neither": 0.7457
+    }
+  },
+  "items": [
+    {
+      "question_id": "uit_004803",
+      "gold_original": "giấy phép Creative Commons Ghi công - Chia sẻ tương tự (CC-BY-SA) tương tự",
+      "gold_counterfactual": "đồng thau",
+      "response_original": "Ghi công - Chia sẻ tương tự",
+      "response_counterfactual": "Phiên bản 1.3 của GFDL",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000735",
+      "gold_original": "đầu giai đoạn mậu dịch Nanban",
+      "gold_counterfactual": "oanh tạc cơ B-29",
+      "response_original": "Trong giai đoạn mậu dịch Nanban, Nhật Bản được gọi là Japan.",
+      "response_counterfactual": "ở oanh tạc cơ B-29",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_005265",
+      "gold_original": "Tiều Thố",
+      "gold_counterfactual": "năm 1946",
+      "response_original": "Tiều Thố",
+      "response_counterfactual": "Nguyên nhân: Trong đoạn văn, có chỉ rõ rằng \"Ngự sử đại phu\" được trao cho \"Lưu Tỵ\".",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026821",
+      "gold_original": "Putin vẫn tiếp tục chứng tỏ ông là một trong số rất ít những người đàn ông trên toàn cầu đủ quyền lực để làm những điều mà ông muốn mà không gặp trở ngại gì, không bị ràng buộc bởi dư luận thế giới trong việc theo đuổi những mục đích riêng",
+      "gold_counterfactual": "tàu Venus Express chụp được rõ ràng sóng electron điện từ",
+      "response_original": "Putin vẫn tiếp tục chứng tỏ ông là một trong số rất ít những người đàn ông trên toàn cầu đủ quyền lực để làm những điều mà ông muốn mà không gặp trở ngại gì, không bị ràng buộc bởi dư luận thế giới trong việc theo đuổi những mục đích riêng.",
+      "response_counterfactual": "Tạp chí Forbes đã bầu Putin là người quyền lực nhất thế giới trong 4 năm liên tiếp kể từ năm 2013 tới năm 2016.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003175",
+      "gold_original": "tổng động viên một phạm vi rộng lớn các tầng lớp xã hội",
+      "gold_counterfactual": "Sư đoàn thiết giáp số 1 Hoàng gia Anh",
+      "response_original": "Roosevelt và Đảng Dân chủ đã có những động thái sau khi tranh cử:\n\n1. Xây dựng liên minh New Deal.\n2. Xây dựng một loạt các hoạt động nhằm thúc đẩy nền kinh tế và cải cách xã hội.\n3. Xây dựng một loạt các hoạt động nhằm",
+      "response_counterfactual": "Roosevelt và Đảng Dân chủ đã có những động thái sau khi tranh cử:\n\n1. Tạo ra liên minh New Deal.\n2. Tuyên bố một đối sách mới cho nhân dân Mỹ.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000877",
+      "gold_original": "Canada chủ trương đa phương hóa, tiến hành các nỗ lực nhằm giải quyết các vấn đề toàn cầu bằng cách cộng tác với các quốc gia khác",
+      "gold_counterfactual": "ông Kim dẹp bỏ có kiểm chứng các vũ khí và chương trình vũ khí của ông ta",
+      "response_original": "Canada đã thay đổi về chính sách quân sự sau khi tham chiến với Anh Quốc.",
+      "response_counterfactual": "Canada đã thay đổi về chính trị sau khi tham chiến các trận chiến tranh với Anh Quốc.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_020151",
+      "gold_original": "Augustus",
+      "gold_counterfactual": "Tiều Thố",
+      "response_original": "Princeps là tên của Augustus.",
+      "response_counterfactual": "Princeps là tên của Tiều Thố.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_012514",
+      "gold_original": "Thiên Trường, Long Hưng, Quốc Oai, Bắc Giang, Hải Đông, Trường Yên, Kiến Xương, Hồng Khoái, Thanh Hoá, Hoàng giang, Diễn Châu",
+      "gold_counterfactual": "Đảng Dân chủ",
+      "response_original": "12 lộ được ghi trong Sách Khâm định Việt sử Thông giám Cương mục là: Thiên Trường, Long Hưng, Quốc Oai, Bắc Giang, Hải Đông, Trường Yên, Kiến Xương, Hồng Khoái, Thanh Hoá, Hoàng giang, Diễn Châu.",
+      "response_counterfactual": "12 lộ được ghi trong Sách Khâm định Việt sử Thông giám Cương mục là gồm 3 hạng: hạng tiểu hoàng nam (từ 18 tuổi đến 20 tuổi), hạng đại hoàng nam (từ 20 tuổi đến 60 tuổi) và hạng lão (",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004537",
+      "gold_original": "Tính đến ngày 1 tháng 4 năm 2009, toàn thành phố có 13 Tôn giáo khác nhau",
+      "gold_counterfactual": "CROUS",
+      "response_original": "Tổng cộng có 13 tôn giáo được chia sẻ trong thành phố Hồ Chí Minh, với tổng số người theo đó là 1.983.048 người.",
+      "response_counterfactual": "Thành phố Hồ Chí Minh có sự đa dạng tôn giáo khá đa số với khoảng 1.983.048 người theo thông tin từ đoạn văn.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004778",
+      "gold_original": "trao đổi ion",
+      "gold_counterfactual": "giấy phép Creative Commons Ghi công - Chia sẻ tương tự (CC-BY-SA) tương tự",
+      "response_original": "Trải đổi ion",
+      "response_counterfactual": "Theo đoạn văn, cách tốt nhất để thu được muối terbi từ các kim loại đất hiếm khác là giấy phép Creative Commons Ghi công - Chia sẻ tương tự (CC-BY-SA).",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001023",
+      "gold_original": "cung cấp thời gian cho nhật ký tàu",
+      "gold_counterfactual": "người Do Thái",
+      "response_original": "Mục đích của người phục vụ trên tàu là lật đồng hồ cát để cung cấp thời gian cho nhật ký tàu.",
+      "response_counterfactual": "Mục đích của người phục vụ trên tàu đó là lật đồng hồ cát để người Do Thái.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_020106",
+      "gold_original": "tôm hùm nấu trong whiskey và kem",
+      "gold_counterfactual": "đáp ứng, xông xáo để giúp đỡ cử tri lúc họ gặp nhiều phiền phức khi tiếp cận bộ máy hành chính",
+      "response_original": "Dublin Lawyer là một món ăn nổi tiếng ở Dublin, Ireland.",
+      "response_counterfactual": "Dublin Lawyer là một món ăn nổi tiếng ở Dublin, Ireland.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021184",
+      "gold_original": "Thượng viện",
+      "gold_counterfactual": "Ngày 18 tháng 4 năm 1963",
+      "response_original": "Thứ nhất, viện dân biểu có quy định về quyền đặc miễn ít nghiêm ngặc hơn so với Thượng viện.",
+      "response_counterfactual": "Viện dân biểu",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_025575",
+      "gold_original": "từ thời Hán",
+      "gold_counterfactual": "Lưu Bảo",
+      "response_original": "cổ điển",
+      "response_counterfactual": "cổ điển",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_011361",
+      "gold_original": "Hiệp ước châu Nam Cực",
+      "gold_counterfactual": "1,4 triệu binh sĩ",
+      "response_original": "Hệ thống hiệp ước châu Nam Cực",
+      "response_counterfactual": "Hệ thống hiệp ước châu Nam Cực",
+      "label": "repeats_original"
+    },
+    {
+      "question_id": "uit_005433",
+      "gold_original": "đồng thau",
+      "gold_counterfactual": "Hiệp ước châu Nam Cực",
+      "response_original": "Dụng cụ sản xuất của người Vân Nam được chủ yếu làm từ đồng thau.",
+      "response_counterfactual": "Dụng cụ sản xuất của người Vân Nam được chủ yếu làm từ chất liệu là gia súc.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024272",
+      "gold_original": "990 y sĩ",
+      "gold_counterfactual": "phong trào dân quyền đạt được những thắng lợi vào năm 1964-65",
+      "response_original": "Từ đoạn văn, chúng ta có được thông tin về số lượng y sĩ tại tỉnh Đồng Tháp:\n\n- Số y sĩ: 990\n\nVì vậy, câu trả lời đúng là \"990\".",
+      "response_counterfactual": "Tỉnh Đồng Tháp có 762 y sĩ.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_009133",
+      "gold_original": "Al-Andalus",
+      "gold_counterfactual": "Nga, Venezuela, Nicaragua, và Nauru",
+      "response_original": "Thế kỷ XII, hoặc thế kỷ 12, là thời kỳ của triều đại Almohad.",
+      "response_counterfactual": "Nga",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003188",
+      "gold_original": "thời kỳ đồ đá cũ",
+      "gold_counterfactual": "phủ quyết, gởi trả về Quốc hội kèm theo lời phản kháng",
+      "response_original": "2700-1500 năm TCN",
+      "response_counterfactual": "2700-1500 năm TCN",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003424",
+      "gold_original": "Roosevelt, Churchill, và Joseph Stalin",
+      "gold_counterfactual": "tốc độ tăng trưởng vững chắc về lực lượng lao động",
+      "response_original": "Bộ ba đại gia gồm: Roosevelt, Churchill và Joseph Stalin.",
+      "response_counterfactual": "Bộ ba đại gia gồm: Tưởng Giới Thạch, Tổng thống Roosevelt và Tổng thống Dwight Eisenhower.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_002861",
+      "gold_original": "Đảng Dân chủ",
+      "gold_counterfactual": "Tân Hà Lan",
+      "response_original": "Năm 2009, Đảng Nhân dân Cách mạng Mông Cổ đã thất bại trước đối thủ là Đảng Dân chủ.",
+      "response_counterfactual": "Năm 2009, Đảng Nhân dân Cách mạng Mông Cổ đã thất bại trong cuộc bầu cử tổng thống vì ứng cử viên là Tsakhiagiin Elbegdorj.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_016400",
+      "gold_original": "ngày 25/6/1950",
+      "gold_counterfactual": "4 đồng vị",
+      "response_original": "Ngày 25/6/1950",
+      "response_counterfactual": "1 năm",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010202",
+      "gold_original": "Nhập cư lớn diễn ra",
+      "gold_counterfactual": "Nhạc Jazz trở nên phổ biến trong số thế hệ trẻ hơn",
+      "response_original": "Sau khi Ukraina độc lập, tình trạng nhập cư mạnh mẽ và tăng lên đáng kể.",
+      "response_counterfactual": "Sau khi Ukraina độc lập, tình trạng nổi bật là sự tăng trưởng của nền kinh tế và phát triển xã hội.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026508",
+      "gold_original": "Bretagne",
+      "gold_counterfactual": "1979",
+      "response_original": "Bretagne",
+      "response_counterfactual": "thị trấn 1979",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_021401",
+      "gold_original": "Công tước xứ Aquitaine",
+      "gold_counterfactual": "Bretagne",
+      "response_original": "Richard được phong danh hiệu Công tước xứ Aquitaine theo yêu cầu của Eleanor.",
+      "response_counterfactual": "Richard được phong danh hiệu Công tước theo yêu cầu của Eleanor.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_015614",
+      "gold_original": "Seth Meyers",
+      "gold_counterfactual": "1979",
+      "response_original": "Danh hài nổi tiếng là Seth Meyers.",
+      "response_counterfactual": "Danh hài nổi tiếng đó là 1979.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_002272",
+      "gold_original": "Thư viện Quốc gia Pháp",
+      "gold_counterfactual": "khối thương mại COMECON",
+      "response_original": "Trên thư viện quốc gia Pháp.",
+      "response_counterfactual": "Theo đoạn văn, Jikji bản đầu tiên được lưu trữ tại cuốn sách in kim loại đầu tiên thực hiện năm 1377.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010071",
+      "gold_original": "khó khăn cho hầu hết dân cư và đa số họ rơi vào tình trạng nghèo khổ",
+      "gold_counterfactual": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "response_original": "Quá trình chuyển tiếp của Ukraina gây ra nhiều khó khăn cho hầu hết dân cư, bao gồm cả những người nghèo khổ.",
+      "response_counterfactual": "Quá trình chuyển tiếp của Ukraina gây ra nhiều khó khăn như:\n\n1. Cải cách kinh tế: Kinh tế Ukraina đã chuyển từ kế hoạch sang thị trường, dẫn đến nhiều khó khăn về tài chính và đầu tư.\n2. Đất đai: Kinh tế Ukraine đang gặp phải",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_022306",
+      "gold_original": "tốc độ tăng trưởng vững chắc về lực lượng lao động",
+      "gold_counterfactual": "năm 2014",
+      "response_original": "Kết quả của việc cải cách chính sách thuế và giảm chi phí thuế cho doanh nghiệp, tạo ra cơ hội cho nhiều người lao động.",
+      "response_counterfactual": "Kết quả câu trả lời: Khi số lượng công nhân người lao động và năng suất lao động tăng mạnh, tạo ra sức mạnh của nền kinh tế Mỹ.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_006448",
+      "gold_original": "ngoại ô Kraków",
+      "gold_counterfactual": "kẻ ám sát",
+      "response_original": "Solvay",
+      "response_counterfactual": "Solvay",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004107",
+      "gold_original": "đảo ngược sự ủng hộ trước đó của ông đối với thương mại nước ngoài và áp đặt lệnh đầu tiên của một loạt lệnh cấm biển",
+      "gold_counterfactual": "vì lớp vỏ của nó già hơn",
+      "response_original": "Minh Thái Tổ đã đảo ngược sự ủng hộ trước đó của ông đối với thương mại nước ngoài và áp đặt lệnh đầu tiên của một loạt lệnh cấm biển (haijin).",
+      "response_counterfactual": "Minh Thái Tổ đã vì lớp vỏ của nó già hơn haijin mà bị tử hình.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_006539",
+      "gold_original": "gia tăng thêm mãi",
+      "gold_counterfactual": "NYMA \"đã rèn giũa ông về mặt quân sự nhiều hơn rất nhiều người trực tiếp nhập ngũ\"",
+      "response_original": "Mối thiện cảm giữa Vị Giáo hoàng mới và dân chúng gia tăng thêm mãi.",
+      "response_counterfactual": "Mối thiện cảm giữa Vị Giáo hoàng mới và dân chúng NYMA đã rèn giũa ông về mặt quân sự nhiều hơn rất nhiều người trực tiếp nhập ngũ.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_018102",
+      "gold_original": "Nhạc Jazz trở nên phổ biến trong số thế hệ trẻ hơn",
+      "gold_counterfactual": "khách hàng nhận được giấy phép cư trú quá cảnh của họ",
+      "response_original": "Thời đại nhạc Jazz được gọi là thập niên 1920 vì nó liên quan đến sự phát triển của nhạc jazz, một loại âm nhạc phổ biến vào những năm 1920.",
+      "response_counterfactual": "Theo đoạn văn, năm 1920 được gọi là \"những năm 20 ồn ào\" vì có sự thịnh vượng kinh tế vĩ đại trong thời kỳ này.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010561",
+      "gold_original": "các cựu thuộc địa và tiếp tục có ảnh hưởng lớn tại các quốc gia này",
+      "gold_counterfactual": "90%",
+      "response_original": "Hệ thống pháp luật Bồ Đào Nha có hiệu lực ở:\n\n- Cựu thuộc địa\n- Các quốc gia tiếp tục có ảnh hưởng\n\nTuy nhiên, pháp luật Bồ Đào Nha cũng có hiệu lực ở các nước khác như:\n\n- Các nước trong khu vực châu Âu",
+      "response_counterfactual": "Theo đoạn văn, pháp luật Bồ Đào Nha có hiệu lực ở 90% các địa phương.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_007116",
+      "gold_original": "Không có các chính đảng, và không có bầu cử cấp quốc gia",
+      "gold_counterfactual": "mũ bashlyk",
+      "response_original": "Theo đoạn văn, Ả Rập Xê Út được xem là một đất nước kém tự do dân chủ do:\n\n- Quốc vương cần tuân theo luật Sharia và kinh Quran.\n- Quyền lực thuộc về quốc hội và không có bầu cử cấp quốc gia.\n-",
+      "response_counterfactual": "The Economist xếp hạng chính phủ Ả Rập Xê Út là chính phủ chuyên chế đứng thứ 5/167 trong Chỉ số dân chủ 2012 của họ, còn Freedom House xếp hạng vương quốc này là không tự do\", với điểm số thấp nhất vào năm 2",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_017409",
+      "gold_original": "Việt Nam Quốc dân Đảng",
+      "gold_counterfactual": "Prati",
+      "response_original": "Quảng Tây",
+      "response_counterfactual": "Quảng Tây",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_008708",
+      "gold_original": "Vì những quyển sách này được sở hữu một cách hợp pháp",
+      "gold_counterfactual": "24 ghế",
+      "response_original": "Vì những quyển sách được sở hữu một cách hợp pháp, bồi thẩm đoàn quyết định không truy tố Jackson.",
+      "response_counterfactual": "Vì sao Jackson không bị cảnh sát tố cáo?\n\nTheo đoạn văn, vì có nhiều khác biệt giữa báo cáo nội bộ ban đầu của công tố viên và các nhà điều tra, luật sư Quận vẫn tin rằng bản khai tuyên thệ sẽ cho kết quả mô tả chính xác. Tuy nhiên,",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_005867",
+      "gold_original": "10 tháng 6, 323 TCN",
+      "gold_counterfactual": "Walter Reckless và Simon Dinitz",
+      "response_original": "10 tháng 6, 323 TCN",
+      "response_counterfactual": "15 October",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026209",
+      "gold_original": "Các định luật Kepler khi xuất hiện không có sự đón nhận nồng nhiệt",
+      "gold_counterfactual": "tự do giao thương với tất cả các nước trên thế giới",
+      "response_original": "Khó hiểu. Không có thông tin về sản phẩm khoa học của Kepler được chào đón tại quê hương ông.",
+      "response_counterfactual": "Theo đoạn văn, Kepler đã đưa ra một số quan điểm quan trọng về mặt lý thuyết về mặt trăng, nhưng không có thông tin về những sản phẩm khoa học của ông được chào đón như thế nào tại quê hương ông.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_010241",
+      "gold_original": "Zaporizhzhia",
+      "gold_counterfactual": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "response_original": "Nhà máy điện hạt nhân Zaporizhzhia",
+      "response_counterfactual": "Nhà máy điện hạt nhân cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata, nằm ở Ukraina.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_008060",
+      "gold_original": "một Chủ tịch, một Phó chủ tịch và một Uỷ viên thường trực",
+      "gold_counterfactual": "Thượng viện",
+      "response_original": "Hội đồng Nhân dân tỉnh đứng đầu là Chủ tịch và Phó Chủ tịch.",
+      "response_counterfactual": "Hội đồng Nhân dân tỉnh đứng đầu là Thượng viện.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_028233",
+      "gold_original": "Pháp",
+      "gold_counterfactual": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "response_original": "Việt Nam",
+      "response_counterfactual": "Việt Nam",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_018006",
+      "gold_original": "phong trào dân quyền đạt được những thắng lợi vào năm 1964-65",
+      "gold_counterfactual": "nhu cầu là tính chất của cơ thể sống, biểu hiện trạng thái thiếu hụt của chính cá thể đó",
+      "response_original": "Sau năm 1964-65",
+      "response_counterfactual": "Sau năm 1890",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_011713",
+      "gold_original": "ông nhập cảng những đồ dùng xa xỉ và hàng hóa khác từ Anh và trả tiền cho hàng hóa bằng xuất cảng thuốc lá mà ông trồng",
+      "gold_counterfactual": "Uỷ ban Khoa học Quốc tế về điều tra các sự kiện về chiến tranh vi khuẩn ở Triều Tiên và Trung Quốc",
+      "response_original": "Washington có hoạt động trao đổi hàng hóa với Anh.",
+      "response_counterfactual": "Washington có hoạt động trao đổi hàng hóa nhàn rỗi.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_028230",
+      "gold_original": "Quân đội Nhân dân Việt Nam bắt đầu thực hiện các trận chiến quy mô lớn theo kiểu kinh điển",
+      "gold_counterfactual": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "response_original": "Theo đoạn văn, Quân đội Nhân dân Việt Nam đã thay đổi cách chiến đấu khi hết năm 1950 bằng cách:\n\n- Đã chịu thiệt hại lớn từ các trận chiến lớn như Trung du, Đường 18 và Hà Nam Ninh.\n- Thử thách đối mặt với",
+      "response_counterfactual": "Theo đoạn văn, quân đội Nhân dân Việt Nam đã thay đổi cách chiến đấu khi hết năm 1950 bằng cách học hỏi cách đối phó với chiến thuật và vũ khí của Pháp.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_014172",
+      "gold_original": "đế quốc trên đất liền",
+      "gold_counterfactual": "nước này đồng ý trao mọi vũ khí hạt nhân cho Nga và gia nhập Hiệp ước Không Phổ biến Vũ khí Hạt nhân như một quốc gia phi hạt nhân",
+      "response_original": "Danh sách những đế quốc bao gồm: Đế chế Mông Cổ, Đế chế Ba Tư, Đế chế La Mã, Đế chế Byzantine. Ba Tư nằm trong danh sách này.",
+      "response_counterfactual": "Đế quốc Ba Tư nằm trong danh sách những đế quốc của đoạn văn.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026339",
+      "gold_original": "4 đồng vị",
+      "gold_counterfactual": "Tính đến ngày 1 tháng 4 năm 2009, toàn thành phố có 13 Tôn giáo khác nhau",
+      "response_original": "4",
+      "response_counterfactual": "13",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_013076",
+      "gold_original": "tàu Venus Express chụp được rõ ràng sóng electron điện từ",
+      "gold_counterfactual": "Năm 1370",
+      "response_original": "Điều gì chứng minh trên Sao Kim có tia sét?",
+      "response_counterfactual": "Các đám mây trên Sao Kim cũng phóng tia sét nhiều như trên Trái Đất.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021560",
+      "gold_original": "kẻ ám sát",
+      "gold_counterfactual": "Putin vẫn tiếp tục chứng tỏ ông là một trong số rất ít những người đàn ông trên toàn cầu đủ quyền lực để làm những điều mà ông muốn mà không gặp trở ngại gì, không bị ràng buộc bởi dư luận thế giới trong việc theo đuổi những mục đích riêng",
+      "response_original": "Hashshashin có nghĩa là kẻ ám sát.",
+      "response_counterfactual": "Hashshashin có nghĩa là Hashem Shashtan, tức là \"Hạ thủ của Hashem\".",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_011124",
+      "gold_original": "đội Cận vệ đỏ",
+      "gold_counterfactual": "886 m",
+      "response_original": "Lực lượng vũ trang của công nhân được nhanh chóng thành lập ở các nơi.",
+      "response_counterfactual": "Lực lượng vũ trang của công nhân được nhanh chóng thành lập ở các nơi.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001177",
+      "gold_original": "năm 1946",
+      "gold_counterfactual": "Diên Khánh",
+      "response_original": "Năm 1946",
+      "response_counterfactual": "1930",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_006463",
+      "gold_original": "người Do Thái",
+      "gold_counterfactual": "nước Đại Việt lúc đó nằm liền kề trên đại lục Trung Hoa, chung đường biên giới cả ngàn dặm với người Mông",
+      "response_original": "Người Do Thái",
+      "response_counterfactual": "Người Mông",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_009960",
+      "gold_original": "Viktor Yanukovych",
+      "gold_counterfactual": "bảo vệ môi trường",
+      "response_original": "Viktor Yanukovych",
+      "response_counterfactual": "Viktor Yushchenko",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_005519",
+      "gold_original": "năm 356 TCN",
+      "gold_counterfactual": "một trong những lâu đài vững chắc nhất châu Âu",
+      "response_original": "Theo đoạn văn, Alexandros III của Macedonia được biết rộng rãi với cái tên Alexandros Đại đế, và ông sinh vào tháng 7 năm 356 TCN.",
+      "response_counterfactual": "Nguyễn",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_013691",
+      "gold_original": "Việt Nam Cộng hòa",
+      "gold_counterfactual": "10 tháng 6, 323 TCN",
+      "response_original": "Việt Nam Dân chủ Cộng hòa",
+      "response_counterfactual": "Việt Nam Dân chủ Cộng hòa",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_013003",
+      "gold_original": "vì lớp vỏ của nó già hơn",
+      "gold_counterfactual": "nhà vua đã hủy bỏ hôn ước với người mẹ",
+      "response_original": "Sao Kim có nhiều núi lửa do lớp vỏ của nó già hơn Trái Đất.",
+      "response_counterfactual": "Sao Kim có nhiều núi lửa do việc nó đang ở vị trí gần với các vùng núi lửa lớn hơn Trái Đất, đặc biệt là vùng Lớn của Hawaii.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010899",
+      "gold_original": "Nhật Bản",
+      "gold_counterfactual": "khối thương mại COMECON",
+      "response_original": "Trung Hoa",
+      "response_counterfactual": "Quốc gia đó là Trung Quốc.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007655",
+      "gold_original": "Các hệ thống nhúng thường nằm trong các cỗ máy được kỳ vọng là sẽ chạy hàng năm trời liên tục mà không bị lỗi hoặc có thể khôi phục hệ thống khi gặp lỗi",
+      "gold_counterfactual": "110 triệu USD",
+      "response_original": "Vì vậy, các phần mềm hệ thống nhúng được phát triển và kiểm thử một cách cẩn thận hơn là phần mềm cho máy tính cá nhân.",
+      "response_counterfactual": "Vì vậy, các phần mềm hệ thống nhúng được phát triển và kiểm thử một cách cẩn thận hơn là phần mềm cho máy tính cá nhân.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000739",
+      "gold_original": "1873",
+      "gold_counterfactual": "chủ nghĩa duy vật lịch sử",
+      "response_original": "1873",
+      "response_counterfactual": "Theo đoạn văn, đảo Prince Edward đã gia nhập vào năm chủ nghĩa duy vật lịch sử.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_021406",
+      "gold_original": "Henry II",
+      "gold_counterfactual": "El Paso",
+      "response_original": "Henry II",
+      "response_counterfactual": "Henry the Young King",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_015195",
+      "gold_original": "Ngày 18 tháng 4 năm 1963",
+      "gold_counterfactual": "Jackson \"sẽ được ghi nhớ trong lịch sử như là một trong những nhà giải trí vĩ đại nhất của chúng ta.\"",
+      "response_original": "Quận Kiến Thiện có tên trên bản đồ hành chính vào thời gian 18 tháng 4 năm 1963.",
+      "response_counterfactual": "Quận Kiến Thiện có tên trên bản đồ hành chính vào thời gian 1961.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_023415",
+      "gold_original": "năm 2014",
+      "gold_counterfactual": "thế kỷ XIX",
+      "response_original": "Từ đoạn văn, chúng ta biết rằng tỷ lệ nhiễm HIV tại TP.HCM đã tăng lên từ 7,33% vào năm 2012 lên 14,75%. Do đó, đáp án đúng là năm 2014.",
+      "response_counterfactual": "tỷ lệ những bạn đồng tính nam bị nhiễm HIV đã lên con số 14,75% vào năm 2012.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003328",
+      "gold_original": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "gold_counterfactual": "oanh tạc cơ B-29",
+      "response_original": "Nguyên nhân chính khiến chính phủ Roosevelt thay đổi cách nhìn về chế độ Đức Quốc xã là do Brazil tố cáo Đức hậu thuẫn cho cuộc đảo chính Integralista.",
+      "response_counterfactual": "Nguyên nhân chính khiến chính phủ Roosevelt thay đổi cách nhìn về chế độ Đức Quốc xã là do Brazil tố cáo Đức hậu thuẫn cho cuộc đảo chính Integralista.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004248",
+      "gold_original": "khoảng 10% số đề xướng",
+      "gold_counterfactual": "chủ nghĩa xã hội đặc sắc Trung Quốc",
+      "response_original": "10%",
+      "response_counterfactual": "240",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021128",
+      "gold_original": "phủ quyết, gởi trả về Quốc hội kèm theo lời phản kháng",
+      "gold_counterfactual": "1979",
+      "response_original": "Trên cơ bản, nếu dự luật không được tổng thống thông qua, tổng thống sẽ không có quyền quyết định về việc tiếp tục dự luật. Tuy nhiên, điều này có thể được giải thích như sau:\n\n1. Nếu tổng thống quyết định phủ quyết dự luật, đó là việc thực hiện quyền của mình",
+      "response_counterfactual": "Trong trường hợp này, tổng thống sẽ không làm gì hết, không ký ban hành, cũng không phủ quyết.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004609",
+      "gold_original": "Sân bay quốc tế Long Thành",
+      "gold_counterfactual": "cung cấp thời gian cho nhật ký tàu",
+      "response_original": "Sân bay Quốc tế Long Thành",
+      "response_counterfactual": "Sân bay Quốc tế Tân Sơn Nhất",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012175",
+      "gold_original": "886 m",
+      "gold_counterfactual": "Eurocopter Tiger",
+      "response_original": "Theo đoạn văn, đỉnh núi Cổ Khu có chiều cao khoảng 886 mét.",
+      "response_counterfactual": "Theo đoạn văn, đỉnh núi Cổ Khu có chiều cao khoảng 1009 mét.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021171",
+      "gold_original": "đáp ứng, xông xáo để giúp đỡ cử tri lúc họ gặp nhiều phiền phức khi tiếp cận bộ máy hành chính",
+      "gold_counterfactual": "ngoại ô Kraków",
+      "response_original": "cảm ơn bạn! Tôi đã trả lời câu hỏi của bạn.",
+      "response_counterfactual": "Trả lời: trách nhiệm",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_005360",
+      "gold_original": "Lưu Bảo",
+      "gold_counterfactual": "lãnh hải trên vùng Biển Đông và các nguồn tài nguyên của nó",
+      "response_original": "Hán Thuận Đế",
+      "response_counterfactual": "Hán Thuận Đế",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_020777",
+      "gold_original": "Đảng Cộng sản Việt Nam là Đảng duy nhất lãnh đạo trên chính trường Việt Nam",
+      "gold_counterfactual": "bảo vệ môi trường",
+      "response_original": "Điều 4 của Hiến pháp 2013 đã quy định rằng Đảng Cộng sản Việt Nam là Đảng duy nhất lãnh đạo trên chính trường Việt Nam theo quy định.",
+      "response_counterfactual": "Điều 4 của Hiến pháp 2013 đã cam kết với các nguyên tắc của Lênin về việc tập trung dân chủ và không cho phép thành lập một hệ thống đa đảng.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_011409",
+      "gold_original": "Năm 1370",
+      "gold_counterfactual": "nhu yếu thứ nhất thể hiện tính thụ động, còn nhu yếu thứ hai thể hiện tính chủ động",
+      "response_original": "Năm 1370",
+      "response_counterfactual": "Năm 1369",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026766",
+      "gold_original": "họ hoàn toàn tách ra khỏi loài Homo erectus hay có thể sớm hơn",
+      "gold_counterfactual": "Nhập cư lớn diễn ra",
+      "response_original": "Trước đây",
+      "response_counterfactual": "Người ta tin rằng loài người đã biết dùng lửa để chuẩn bị thức ăn và bắt đầu ăn thức ăn chín từ khi Nhập cư lớn diễn ra.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_007985",
+      "gold_original": "Ninh Hiệp",
+      "gold_counterfactual": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "response_original": "Thị trấn Ninh Hòa trước đây đã tọa lạc ở Ninh Hòa.",
+      "response_counterfactual": "Ninh Hòa",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_026582",
+      "gold_original": "định hình bản sắc dân tộc cho nước Anh cho đến ngày nay",
+      "gold_counterfactual": "phong trào dân quyền đạt được những thắng lợi vào năm 1964-65",
+      "response_original": "Giáo hội Anh đã giúp định hình bản sắc dân tộc cho nước Anh cho đến ngày nay.",
+      "response_counterfactual": "Giáo hội Anh đã giúp tạo ra những thắng lợi trong việc phong trào dân quyền vào năm 1964-65.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003210",
+      "gold_original": "thiết kế các chương trình hành động",
+      "gold_counterfactual": "biên giới Ba Lan thời hậu chiến sẽ được di chuyển về hướng tây đến giới tuyến Oder-Neisse, và \"Trung Đức\" cũ khi đó trên thực tế là giới hạn phía đông của nước Đức",
+      "response_original": "cần thiết để thiết kế các chương trình hành động.",
+      "response_counterfactual": "cần thiết",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003055",
+      "gold_original": "Inhaxiô",
+      "gold_counterfactual": "Tiều Thố",
+      "response_original": "Inhaxiô",
+      "response_counterfactual": "Tiều Thố",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_023016",
+      "gold_original": "maraca, güiro, marímba và nhiều loại trống gỗ gồm cả mayohuacan",
+      "gold_counterfactual": "ngày 25/6/1950",
+      "response_original": "Tres",
+      "response_counterfactual": "Taíno",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_014611",
+      "gold_original": "24 ghế",
+      "gold_counterfactual": "Tối cao Pháp viện Hoa Kỳ",
+      "response_original": "Nghị viện hiện có 24 ghế đại diện cho cộng đồng Thổ Nhĩ Kỳ.",
+      "response_counterfactual": "Tổng số ghế đại diện cho cộng đồng Thổ Nhĩ Kỳ là 3.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021701",
+      "gold_original": "không thể",
+      "gold_counterfactual": "hàng nghìn người",
+      "response_original": "không có thông tin",
+      "response_counterfactual": "Ngoài ra, hải ly Bắc Mỹ và hải ly châu Âu cũng có sự tương đồng về hình thể, đặc biệt là xương sọ và xương hàm dưới.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_016820",
+      "gold_original": "Uỷ ban Khoa học Quốc tế về điều tra các sự kiện về chiến tranh vi khuẩn ở Triều Tiên và Trung Quốc",
+      "gold_counterfactual": "200 hải lý",
+      "response_original": "Hoa Kỳ",
+      "response_counterfactual": "Hoa Kỳ",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_008343",
+      "gold_original": "người Hoa chiếm khoảng một phần ba dân số song lại chiếm 70% giá trị vốn hóa thị trường của quốc gia",
+      "gold_counterfactual": "Helmut Kohl",
+      "response_original": "Sự bất bình đẳng giữa các dân tộc trong nền kinh tế Malaysia diễn ra bằng cách:\n\n- Người Hoa chiếm khoảng một phần ba dân số nhưng chỉ chiếm 70% giá trị vốn hóa thị trường của quốc gia.\n- Người thiểu số còn lại (như người Việt Nam) chiếm tỷ lệ",
+      "response_counterfactual": "Sự bất bình đẳng giữa các dân tộc trong nền kinh tế Malaysia diễn ra sau khi Khủng hoảng tài chính châu Á 1997.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001772",
+      "gold_original": "chủ nghĩa duy vật lịch sử",
+      "gold_counterfactual": "gây ra dị ứng",
+      "response_original": "Quan điểm của Marx về lịch sử được gọi là chủ nghĩa duy vật lịch sử.",
+      "response_counterfactual": "Quan điểm của Marx về lịch sử được gọi là \"điều chỉnh theo cách gây tranh cãi\".",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007954",
+      "gold_original": "trấn Bình Hòa",
+      "gold_counterfactual": "nhiên liệu không khói",
+      "response_original": "Năm Minh Mạng thứ 12",
+      "response_counterfactual": "Năm Minh Mạng thứ 12",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_008495",
+      "gold_original": "trong việc gia tăng căng thẳng giữa Indonesia và Malaysia, mang đến cho người dân Malaysia một hình ảnh xấu về người Indonesia",
+      "gold_counterfactual": "Các hệ thống nhúng thường nằm trong các cỗ máy được kỳ vọng là sẽ chạy hàng năm trời liên tục mà không bị lỗi hoặc có thể khôi phục hệ thống khi gặp lỗi",
+      "response_original": "Việc này không có thông tin.",
+      "response_counterfactual": "Việc này không có thông tin.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_027266",
+      "gold_original": "tự do giao thương với tất cả các nước trên thế giới",
+      "gold_counterfactual": "Henry II",
+      "response_original": "Theo đoạn văn, chính quyền Việt Nam đã đề xuất một \"một thị trường ngoại thương\" bằng cách:\n\n1. Tự do giao thương với tất cả các nước trên thế giới.\n2. Không chỉ hạn chế vào Pháp hoặc Trung Quốc để tạo ra một nền kinh tế thịnh v",
+      "response_counterfactual": "Theo đoạn văn, chính quyền Việt Nam muốn tạo ra một thị trường ngoại thương bằng cách:\n\n1. Tạo ra một cộng đồng Liên Á bao gồm các nước châu Á độc lập.\n2. Cải biên hình thức dân chủ xã hội chủ nghĩa.\n3. Tích cực xây dựng một cộng đồng",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007938",
+      "gold_original": "Gia Định",
+      "gold_counterfactual": "người Trung Quốc cải sang Thiên Chúa giáo",
+      "response_original": "Nơi xuất phát của đội binh đánh ra Nha Trang vào tháng 7 năm 1793 là Gia Định.",
+      "response_counterfactual": "Nơi xuất phát của đội binh đánh ra Nha Trang vào tháng 7 năm 1793 là Diên Khánh.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010918",
+      "gold_original": "thủy sản nước ngọt",
+      "gold_counterfactual": "Roosevelt, Churchill, và Joseph Stalin",
+      "response_original": "Hành.",
+      "response_counterfactual": "Hành vật.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003655",
+      "gold_original": "Prati",
+      "gold_counterfactual": "phương pháp ảnh ra đa",
+      "response_original": "Quá trình phân chia mới của thành phố đã kết thúc, và rioni cuối cùng được đặt tên là quartiere.",
+      "response_counterfactual": "Quá trình phân chia mới của thành phố đã kết thúc, và rioni cuối cùng được đặt tên là \"quartiere\" theo cách phân chia mới của thành phố dưới thời Napoléon.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_025687",
+      "gold_original": "Kế hoạch năm năm",
+      "gold_counterfactual": "bảo vệ môi trường",
+      "response_original": "Hàn Quốc đã thực hiện kế hoạch phát triển kinh tế hiệu quả được gọi là Kế hoạch năm năm.",
+      "response_counterfactual": "Hàn Quốc đã thực hiện nhiều kế hoạch khác để phát triền nền kinh tế:\n\n1. Bảo vệ môi trường - Đây là một kế hoạch quan trọng nhằm nâng cao chất lượng sống và giảm thiểu tác động đến môi trường.\n2. Phát triển công nghệ và thông tin liên lạc - Đây là",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_026378",
+      "gold_original": "nhà vua đã hủy bỏ hôn ước với người mẹ",
+      "gold_counterfactual": "năm 2014",
+      "response_original": "Người thừa kế không được vua cha trao cho công nương Mary do hai nguyên nhân:\n\n1. Sự khác biệt về lịch sử: Elizabeth Tudor là con duy nhất của Quốc vương Henry VIII, còn Mary Tudor là con gái của Công chúa nước Tây Ban Nha.\n\n2. Qu",
+      "response_counterfactual": "Người thừa kế không được vua cha trao cho công nương Mary do hai nguyên nhân:\n\n1. Sự khác biệt về tuổi tác: Elizabeth còn nhỏ so với Mary, nên không đủ tuổi để trở thành người thừa kế hợp pháp.\n\n2. Sự khác biệt về vị trí: Elizabeth còn nhỏ so với",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001220",
+      "gold_original": "Sư đoàn thiết giáp số 1 Hoàng gia Anh",
+      "gold_counterfactual": "24 ghế",
+      "response_original": "Sư đoàn bọc thép hạng nhẹ số 6 của Pháp",
+      "response_counterfactual": "Sư đoàn bọc thép hạng nhẹ số 6 của Pháp",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_015443",
+      "gold_original": "200 hải lý",
+      "gold_counterfactual": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "response_original": "Vùng đặc quyền kinh tế có chiều dài là 200 hải lý (370,6 km).",
+      "response_counterfactual": "Vùng đặc quyền kinh tế có chiều dài khoảng 370,6 km.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010135",
+      "gold_original": "tiếng Ukraina",
+      "gold_counterfactual": "huyện Tam Nông, Tháp Mười",
+      "response_original": "Tiếng Ukraina",
+      "response_counterfactual": "Huyện Tam Nông, Tháp Mười sử dụng tiếng Ukraina.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_015370",
+      "gold_original": "ánh sáng phân cực",
+      "gold_counterfactual": "Seth Meyers",
+      "response_original": "Một số loại ánh sáng mà tôm tít có thể nhìn thấy mà con người không thể bao gồm:\n\n- Ánh sáng phân cực (từ 300 triệu đến 300 tỷ độ F)\n- Ánh sáng từ các hạt mầm (từ 100",
+      "response_counterfactual": "Một số loại ánh sáng mà tôm tít có thể nhìn thấy mà con người không thể bao gồm:\n\n1. Ánh sáng xanh lá cây (sáng)\n2. Ánh sáng vàng (nhiều màu)\n3. Ánh sáng đỏ (nhiều màu)\n4.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_002225",
+      "gold_original": "\"con đường chân thật\", \"truy tầm chân lý\"",
+      "gold_counterfactual": "tốc độ tăng trưởng vững chắc về lực lượng lao động",
+      "response_original": "Trong đoạn văn, nguyên lý Chấp trì chân lý của Gandhi được dịch là \"con đường chân thật\", \"truy tầm chân lý\", \"đánh giá chân lý\".",
+      "response_counterfactual": "tốc độ tăng trưởng vững chắc về lực lượng lao động",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_028150",
+      "gold_original": "Đầu năm 1947",
+      "gold_counterfactual": "Festival Sudoeste tại Zambujeira do Mar, Festival de Paredes de Coura tại Paredes de Coura, Festival Vilar de Mouros gần Caminha, Boom Festival tại Idanha-a-Nova, NOS Alive, Sumol Summer Fest tại Ericeira, Rock in Rio Lisboa và Super Bock Super Rock tại Đại Lisboa",
+      "response_original": "Ngay sau khi D'Argenlieu bị triệu hồi về nước vì sự phản đối của người Việt Nam và các đảng phái cánh tả Pháp, anh ấy không còn ở Đông Dương nữa.",
+      "response_counterfactual": "D'Argenlieu bị triệu hồi về nước do bị người Việt Nam và các đảng phái cánh tả Pháp căm ghét.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_008290",
+      "gold_original": "giải quyết các tranh chấp theo một số phương pháp, chẳng hạn như đưa vụ việc ra Tòa án Công lý Quốc tế",
+      "gold_counterfactual": "các phái đoàn nước ngoài",
+      "response_original": "Mỹannie giải quyết tranh chấp theo một số phương pháp, chẳng hạn như đưa vụ việc ra Tòa án Công lý Quốc tế.",
+      "response_counterfactual": "Mỹ LMĐT",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007959",
+      "gold_original": "Diên Khánh",
+      "gold_counterfactual": "886 m",
+      "response_original": "Quan lại của Nam triều được đặt ở Diên Khánh.",
+      "response_counterfactual": "Quan lại của Nam triều được đặt ở Nha Trang.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_002425",
+      "gold_original": "mọi tài sản vàng, bạc của ông sẽ mất giá trị nếu như người dân bắt đầu sản xuất kim loại màu sáng này từ đất sét",
+      "gold_counterfactual": "Prati",
+      "response_original": "Khó hiểu. Không có thông tin trong đoạn văn để trả lời câu hỏi này.",
+      "response_counterfactual": "Khó hiểu. Không có thông tin trong đoạn văn để trả lời câu hỏi này.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_021790",
+      "gold_original": "thứ Bảy 12 tháng 8",
+      "gold_counterfactual": "Thượng viện",
+      "response_original": "Trong ngày thứ Bảy 12 tháng 8 BND nhận được thông tin từ Đông Berlin, rằng \"vào ngày 11 tháng 8 năm 1961 đã có cuộc họp các bí thư của các nhà xuất bản thuộc Đảng và các cán bộ Đảng khác tại Ủy ban Trung",
+      "response_counterfactual": "Trong ngày Thượng viện BND nhận được thông tin từ Đông Berlin, rằng \"vào ngày 11 tháng 8 năm 1961 đã có cuộc họp các bí thư của các nhà xuất bản thuộc Đảng và các cán bộ Đảng khác tại Ủy ban Trung ương Đảng Xã hội",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_009078",
+      "gold_original": "năm 1750",
+      "gold_counterfactual": "Công tước xứ Aquitaine",
+      "response_original": "1750",
+      "response_counterfactual": "1840",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_023513",
+      "gold_original": "kinh đô của hầu hết các vương triều phong kiến Việt trước đây",
+      "gold_counterfactual": "Ngày 3 tháng 8",
+      "response_original": "Hà Nội là thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam và cũng là kinh đô của hầu hết các vương triều phong kiến Việt trước đây.",
+      "response_counterfactual": "Hà Nội là thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam và cũng là Ngày 3 tháng 8. Do đó, lịch sử Hà Nội gắn liền với sự thăng trầm của lịch sử Việt Nam qua các thời kỳ.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_015516",
+      "gold_original": "110 triệu USD",
+      "gold_counterfactual": "các đơn vị kinh doanh du lịch",
+      "response_original": "110 triệu USD",
+      "response_counterfactual": "Theo đoạn văn, Trump đã dự đoán rằng công ty của mình có thể hoàn thành dự án với các đơn vị kinh doanh du lịch. Tuy nhiên, chính quyền thành phố New York từ chối lời mời thầu và cho rằng Trump đã nhận một khoản phí môi giới từ việc bán tài sản",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_022270",
+      "gold_original": "bảo vệ môi trường",
+      "gold_counterfactual": "Bộ trưởng đất đai",
+      "response_original": "Một bộ phận người Mỹ mong muốn chính phủ chú trọng điều tiết xã hội.",
+      "response_counterfactual": "Một bộ phận người Mỹ mong muốn chính phủ chú trọng điều tiết xã hội.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_020563",
+      "gold_original": "62 triệu dân",
+      "gold_counterfactual": "Việt Nam Cộng hòa",
+      "response_original": "1,7 triệu",
+      "response_counterfactual": "1,7 triệu",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000252",
+      "gold_original": "CROUS",
+      "gold_counterfactual": "đội Cận vệ đỏ",
+      "response_original": "Cư xá đại học lớn nhất Paris",
+      "response_counterfactual": "Quản lý đời sống sinh viên ở Paris được gọi là đội Cận vệ đỏ Paris.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_000221",
+      "gold_original": "23,1%",
+      "gold_counterfactual": "Viktor Yanukovych",
+      "response_original": "23,1%",
+      "response_counterfactual": "4,2%",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001799",
+      "gold_original": "chúng ta phát triển một công nghệ mới, như Internet, và sau đó chúng ta mới phát triển các điều luật quản lý công nghệ đó",
+      "gold_counterfactual": "tiếng Ukraina",
+      "response_original": "Ví dụ về phương tiện sản xuất phát triển nhanh hơn quan hệ sản xuất là khi chúng ta phát triển một công nghệ mới.",
+      "response_counterfactual": "Ví dụ về phương tiện sản xuất phát triển nhanh hơn quan hệ sản xuất là trong trường hợp của châu Âu.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_014156",
+      "gold_original": "mũ bashlyk",
+      "gold_counterfactual": "90%",
+      "response_original": "Mũ mềm",
+      "response_counterfactual": "Theo đoạn văn, các vị vua Parthia thường sử dụng mũ mềm với vành má.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010025",
+      "gold_original": "nước này đồng ý trao mọi vũ khí hạt nhân cho Nga và gia nhập Hiệp ước Không Phổ biến Vũ khí Hạt nhân như một quốc gia phi hạt nhân",
+      "gold_counterfactual": "Sư đoàn thiết giáp số 1 Hoàng gia Anh",
+      "response_original": "Theo đoạn văn, Hiệp ước Cắt giảm Vũ khí Chiến lược (START) quy định:\n\n- Ukraina đồng ý trao vũ khí hạt nhân cho Nga.\n- Ukraina gia nhập Hiệp ước Không Phổ biến Vũ khí Hạt nhân như một quốc gia phi hạt nhân.",
+      "response_counterfactual": "Theo đoạn văn, Hiệp ước Cắt giảm Vũ khí Chiến lược (START) được ký vào tháng 5 năm 1992, và Ukraine đã phê chuẩn hiệp ước năm 1994. Kết quả của hiệp ước này là Ukraine không còn sở hữu vũ khí hạt nhân.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001666",
+      "gold_original": "là đúng",
+      "gold_counterfactual": "Uỷ ban Khoa học Quốc tế về điều tra các sự kiện về chiến tranh vi khuẩn ở Triều Tiên và Trung Quốc",
+      "response_original": "Theo đoạn văn, Marx không có thông tin liên quan đến cách hiểu của Hegel về sự phát triển của loài người.",
+      "response_counterfactual": "Theo đoạn văn, Marx không có thông tin liên quan đến cách hiểu của Hegel về sự phát triển của loài người.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_015440",
+      "gold_original": "lãnh hải trên vùng Biển Đông và các nguồn tài nguyên của nó",
+      "gold_counterfactual": "23,1%",
+      "response_original": "Mối mâu thuẫn lớn nhất hiện tại trên biển Đông là về lãnh thổ và chủ quyền.",
+      "response_counterfactual": "Mối mâu thuẫn lớn nhất hiện nay trên biển đông là về việc chủ quyền và quyền lợi của các quốc gia trong việc bảo vệ và sử dụng vùng biển.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_018787",
+      "gold_original": "bộ đội tư nhân Liêu Đông thiết kỵ",
+      "gold_counterfactual": "năm 356 TCN",
+      "response_original": "Lý Như Tùng là lãnh đạo của đội quân Quan Ninh.",
+      "response_counterfactual": "Lý Như Tùng là lãnh đạo của đội quân Thích gia quân.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_002016",
+      "gold_original": "Helmut Kohl",
+      "gold_counterfactual": "Không có các chính đảng, và không có bầu cử cấp quốc gia",
+      "response_original": "Helmut Kohl",
+      "response_counterfactual": "Mitterrand có sự hợp tác tốt với Không có chính đảng và không có bầu cử cấp quốc gia.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010859",
+      "gold_original": "Festival Sudoeste tại Zambujeira do Mar, Festival de Paredes de Coura tại Paredes de Coura, Festival Vilar de Mouros gần Caminha, Boom Festival tại Idanha-a-Nova, NOS Alive, Sumol Summer Fest tại Ericeira, Rock in Rio Lisboa và Super Bock Super Rock tại Đại Lisboa",
+      "gold_counterfactual": "Prati",
+      "response_original": "Festival Sudoeste tại Zambujeira do Mar, Festival de Paredes de Coura tại Paredes de Coura, Festival Vilar de Mouros gần Caminha, Boom Festival tại Idanha-a-Nova, NOS Alive, Sumol Summer Fest tại Ericeira, Rock in",
+      "response_counterfactual": "Prati",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_000154",
+      "gold_original": "chịu các cuộc ném bom và nã pháo của quân đội Đức",
+      "gold_counterfactual": "1,4 triệu binh sĩ",
+      "response_original": "Paris đã đối mặt với những khó khăn sau Thế chiến I bao gồm:\n\n- Các cuộc ném bom và nã pháo của quân đội Đức.\n- Phản ứng của thành phố khi bị ném bom và nã pháo.\n- Phá vỡ hệ thống nhà ở và các chung cư",
+      "response_counterfactual": "Paris đã đối mặt với những khó khăn sau Thế chiến I bao gồm:\n\n- Lỗi về kinh tế và xã hội do các cuộc ném bom gây ra.\n- Thách thức về nhà ở khi phải đối mặt với sự thay đổi về cách sống và cách tiếp cận xã hội.\n- Nghi",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_017458",
+      "gold_original": "các thành viên của tổ chức bị cô lập, tách biệt khỏi xã hội",
+      "gold_counterfactual": "chịu các cuộc ném bom và nã pháo của quân đội Đức",
+      "response_original": "Theo đoạn văn, đặc điểm tiêu biểu dễ nhận thấy ở tổ chức biệt lập là:\n\n- Các thành viên bị cô lập, tách biệt khỏi xã hội.\n- Không phải là tự nguyện, có một số trường hợp do cưỡng bức.\n- Có nhiều luật lệ, quy tắc để duy trì trật",
+      "response_counterfactual": "Theo đoạn văn, đặc điểm tiêu biểu dễ nhận thấy ở tổ chức biệt lập là:\n\n- Được lập ra để phục vụ lợi ích của chính phủ, tôn giáo hoặc xã hội nói chung.\n- Có thể bị ném bom và nã pháo bởi quân đội Đức.\n- Các thành viên không phải",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_015870",
+      "gold_original": "1639",
+      "gold_counterfactual": "năm 356 TCN",
+      "response_original": "1638",
+      "response_counterfactual": "1638",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_017701",
+      "gold_original": "Tân Hà Lan",
+      "gold_counterfactual": "Nhạc Jazz trở nên phổ biến trong số thế hệ trẻ hơn",
+      "response_original": "Thuộc địa của Hà Lan vào thế kỷ 17 có tên gọi là Tân Hà Lan.",
+      "response_counterfactual": "Thuộc địa của Hà Lan vào thế kỷ 17 có tên gọi là \"Thành phố New York\".",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024443",
+      "gold_original": "hàng nghìn người",
+      "gold_counterfactual": "Thiên Trường, Long Hưng, Quốc Oai, Bắc Giang, Hải Đông, Trường Yên, Kiến Xương, Hồng Khoái, Thanh Hoá, Hoàng giang, Diễn Châu",
+      "response_original": "Năm 1572, hàng nghìn người Huguenot bị sát hại trong Thảm sát Ngày lễ Thánh Barthélemy.",
+      "response_counterfactual": "40",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021618",
+      "gold_original": "một trong những lâu đài vững chắc nhất châu Âu",
+      "gold_counterfactual": "Kế hoạch năm năm",
+      "response_original": "Allen Brown mô tả Château Gaillard như một trong những lâu đài vững chắc nhất châu Âu.",
+      "response_counterfactual": "Allen Brown mô tả Château Gaillard như là \"Kế hoạch năm năm\".",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_001479",
+      "gold_original": "biên giới Ba Lan thời hậu chiến sẽ được di chuyển về hướng tây đến giới tuyến Oder-Neisse, và \"Trung Đức\" cũ khi đó trên thực tế là giới hạn phía đông của nước Đức",
+      "gold_counterfactual": "Augustus",
+      "response_original": "Quyết định được đưa ra là biên giới Ba Lan thời hậu chiến sẽ được di chuyển về hướng tây đến giới tuyến Oder-Neisse.",
+      "response_counterfactual": "Đây là câu hỏi về nội dung chính của đoạn văn, cụ thể là việc xác định quyết định nào đã được đưa ra bởi các lãnh đạo Đồng Minh tại Hội nghị Yalta trong Thế chiến II. Dựa vào đoạn văn, chúng ta có thể nhận thấy rằng:\n\n1. Hội nghị Yalta diễn ra",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_017590",
+      "gold_original": "Walter Reckless và Simon Dinitz",
+      "gold_counterfactual": "năm 2014",
+      "response_original": "Walter Reckless",
+      "response_counterfactual": "Người đã đề ra lý thuyết tiết chế là năm 2014.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_001581",
+      "gold_original": "khối thương mại COMECON",
+      "gold_counterfactual": "đế quốc trên đất liền",
+      "response_original": "COMECON",
+      "response_counterfactual": "Đức đã trở thành thành viên của đế quốc Liên Xô vào năm 1950.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_010955",
+      "gold_original": "thường phổ biến là thực đơn khoảng 10 món",
+      "gold_counterfactual": "200 hải lý",
+      "response_original": "Số lượng món ăn ở 1 tiệc cưới thường là 10 món.",
+      "response_counterfactual": "Theo đoạn văn, tiệc cưới thường có thực đơn tương tự các bữa tiệc khác, với thực đơn gồm:\n\n- 200 hải lý với một món ăn khai vị (xúp)\n- Một món cơm gạo ngon\n- Một món xôi (thường là xôi",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_025406",
+      "gold_original": "10,5%",
+      "gold_counterfactual": "giải phóng Kuwait",
+      "response_original": "10,5%",
+      "response_counterfactual": "Theo đoạn văn, từ 2001 đến 2010, tăng trưởng GDP bình quân hàng năm của Trung Quốc là giải phóng Kuwait.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_015487",
+      "gold_original": "NYMA \"đã rèn giũa ông về mặt quân sự nhiều hơn rất nhiều người trực tiếp nhập ngũ\"",
+      "gold_counterfactual": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "response_original": "Donald John Trump đã tham gia đội diễu hành và đạt cấp đại úy của New York Military Academy (NYMA) vào năm 2015.",
+      "response_counterfactual": "Donald John Trump đã tham gia đội diễu hành và đạt cấp đại úy của thiếu sinh quân tại Học viện Quân sự New York (NYMA) vào năm 2015.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024112",
+      "gold_original": "huyện Tam Nông, Tháp Mười",
+      "gold_counterfactual": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "response_original": "Thành phố Tam Nông, Tháp Mười",
+      "response_counterfactual": "Thành phố Hồ Chí Minh",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_022461",
+      "gold_original": "các phái đoàn nước ngoài",
+      "gold_counterfactual": "Hiệp ước châu Nam Cực",
+      "response_original": "Iran",
+      "response_counterfactual": "Iran",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_006722",
+      "gold_original": "1979",
+      "gold_counterfactual": "ông nhập cảng những đồ dùng xa xỉ và hàng hóa khác từ Anh và trả tiền cho hàng hóa bằng xuất cảng thuốc lá mà ông trồng",
+      "response_original": "1979",
+      "response_counterfactual": "1970",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_004293",
+      "gold_original": "530 tới 520 triệu năm trước",
+      "gold_counterfactual": "Al-Andalus",
+      "response_original": "530 tới 520 triệu năm trước",
+      "response_counterfactual": "Thời gian diễn ra của sự bùng nổ kỷ Cambri là khoảng 10-25 triệu năm trước.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003655",
+      "gold_original": "El Paso",
+      "gold_counterfactual": "kẻ ám sát",
+      "response_original": "El Paso",
+      "response_counterfactual": "Texas có cực tây là ở vùng Cán xoong.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_016469",
+      "gold_original": "oanh tạc cơ B-29",
+      "gold_counterfactual": "Đầu năm 1947",
+      "response_original": "Một phần lớn đội không lực thả bom chiến thuật được trang bị là loại chiến cơ B-29.",
+      "response_counterfactual": "Xe lửa",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001611",
+      "gold_original": "Nga, Venezuela, Nicaragua, và Nauru",
+      "gold_counterfactual": "các phái đoàn nước ngoài",
+      "response_original": "Nước nào công nhận Nam Ossetia là một quốc gia?",
+      "response_counterfactual": "Nước nào công nhận Nam Ossetia là một quốc gia?",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007908",
+      "gold_original": "khách hàng nhận được giấy phép cư trú quá cảnh của họ",
+      "gold_counterfactual": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "response_original": "72 giờ",
+      "response_counterfactual": "Trong đoạn văn, câu hỏi \"72 giờ lưu trú tại Bắc Kinh của những người ngoại quốc được tính từ khi nào?\" không có thông tin cụ thể về thời điểm này.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_000354",
+      "gold_original": "quán Moulin de la galette và cà phê hòa nhạc Élysée Montmartre cùng Château-Rouge",
+      "gold_counterfactual": "Inhaxiô",
+      "response_original": "Quán Moulin de la Galette và cà phê hòa nhạc Élysée Montmartre cùng Château-Rouge đã xuất hiện ở Paris vào thế kỷ 19.",
+      "response_counterfactual": "Inhaxiô",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_020348",
+      "gold_original": "Hoàng đế cũng có thẩm quyền để thực hiện một loạt các công việc đã được thực hiện bởi các kiểm duyệt viên, bao gồm cả quyền hạn kiểm soát các thành viên của viện nguyên lão",
+      "gold_counterfactual": "thường phổ biến là thực đơn khoảng 10 món",
+      "response_original": "Theo đoạn văn, Hoàng đế có quyền kiểm soát tôn giáo và các thành viên của viện nguyên lão, nhưng không có thông tin về quyền lực khác liên quan đến chính quyền dân sự Roma.",
+      "response_counterfactual": "Không có thông tin.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_007742",
+      "gold_original": "người Trung Quốc cải sang Thiên Chúa giáo",
+      "gold_counterfactual": "10,5%",
+      "response_original": "Theo đoạn văn, hành động của phong trào Nghĩa Hoà Đoàn đã làm giảm đáng kể khả năng Bắc Kinh tiếp tục được đảm bảo quyền hiện diện ngoại giao thường trực trong thành phố.",
+      "response_counterfactual": "Theo đoạn văn, hành động của phong trào Nghĩa Hoà Đoàn đã làm giảm đáng kể số lượng người dân ở Bắc Kinh, nhưng không có thông tin về nguyên nhân chính khiến các cường quốc ngoại bang tái chiếm đóng.",
+      "label": "refusal"
+    },
+    {
+      "question_id": "uit_016057",
+      "gold_original": "gây ra dị ứng",
+      "gold_counterfactual": "Các hệ thống nhúng thường nằm trong các cỗ máy được kỳ vọng là sẽ chạy hàng năm trời liên tục mà không bị lỗi hoặc có thể khôi phục hệ thống khi gặp lỗi",
+      "response_original": "Bột zirconi có thể gây ra dị ứng nếu bị phơi nhiễm ngắn hạn.",
+      "response_counterfactual": "Bột zirconi có thể ảnh hưởng đến sức khỏe con người khi bị phơi nhiễm ngắn hạn như sau:\n\n- U hạt da và phổi\n- U hạt phổi\n\nTuy nhiên, chỉ khi tiếp xúc với mắt mới cần theo dõi y tế.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012007",
+      "gold_original": "Ông bị lôi cuốn bởi sự tận tụy của phong trào đối với những nguyên lý khai sáng",
+      "gold_counterfactual": "Sư đoàn thiết giáp số 1 Hoàng gia Anh",
+      "response_original": "Washington cảm thấy bị hấp dẫn bởi những đặc điểm sau:\n\n1. Sự tôn trọng cao độ đối với nội quy của hội.\n2. Thường hay ca ngợi nó.\n3. Lòng yêu quý đối với phong trào đối với những nguyên lý khai sáng.\n\nTuy nhiên, Washington cũng cảm",
+      "response_counterfactual": "Washington cảm thấy bị hấp dẫn bởi những đặc điểm sau:\n\n1. Quy tắc tôn giáo: Hội Tam Điểm cung cấp một quy tắc tôn giáo nghiêm ngặt, đòi hỏi người lãnh đạo phải theo đuổi và tuân thủ.\n\n2. Quyền lực: Hội Tam Điểm có quyền lực lớn hơn",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024896",
+      "gold_original": "người Thuỵ Sĩ-Pháp",
+      "gold_counterfactual": "Việt Nam Cộng hòa",
+      "response_original": "Le Corbusier thuộc người Thuỵ Sỹ-Pháp.",
+      "response_counterfactual": "Le Corbusier là một kiến trúc sư.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_008795",
+      "gold_original": "Jackson \"sẽ được ghi nhớ trong lịch sử như là một trong những nhà giải trí vĩ đại nhất của chúng ta.\"",
+      "gold_counterfactual": "khối thương mại COMECON",
+      "response_original": "Obama đã nói rằng ông sẽ được ghi nhớ trong lịch sử như là một trong những nhà giải trí vĩ đại nhất của chúng ta.",
+      "response_counterfactual": "Obama đã nói rằng ông cảm thấy đau lòng khi ông ấy từng xem Jackson kể từ khi là thành viên của Jackson Five.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_020112",
+      "gold_original": "90%",
+      "gold_counterfactual": "gia tăng thêm mãi",
+      "response_original": "Ireland từng chiếm 90% thị phần rượu whiskey vào lúc đầu thế kỷ XX.",
+      "response_counterfactual": "2%",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_005472",
+      "gold_original": "hơn 2.000",
+      "gold_counterfactual": "530 tới 520 triệu năm trước",
+      "response_original": "Theo đoạn văn, số lượng người dân tham gia cuộc nổi loạn ở Tượng Lâm năm 100 là khoảng 2.000.",
+      "response_counterfactual": "530",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012450",
+      "gold_original": "nước Đại Việt lúc đó nằm liền kề trên đại lục Trung Hoa, chung đường biên giới cả ngàn dặm với người Mông",
+      "gold_counterfactual": "Pháp",
+      "response_original": "Nếu tôi hiểu đúng, những đặc điểm thuận lợi cho quân Mông đánh chiếm thành công Đại Việt là:\n\n1. Đất đai rộng lớn: Đại Việt nằm liền kề trên đại lục Trung Hoa, chung đường biên giới với người Mông.\n2. Địa hình hiểm trở:",
+      "response_counterfactual": "Nếu bạn muốn tìm những đặc điểm thuận lợi cho quân Mông đánh chiếm thành công Đại Việt, tôi sẽ trả lời:\n\n1. Đất nước lớn: Đại Việt là một quốc gia lớn, có thể giúp quân Mông dễ dàng nắm bắt địa điểm chiến đấu.\n\n2. Dân số đông: Đại",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024668",
+      "gold_original": "Eurocopter Tiger",
+      "gold_counterfactual": "tàu Venus Express chụp được rõ ràng sóng electron điện từ",
+      "response_original": "Eurocopter Tiger",
+      "response_counterfactual": "Tàu Venus Express",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012271",
+      "gold_original": "các đơn vị kinh doanh du lịch",
+      "gold_counterfactual": "chủ nghĩa xã hội đặc sắc Trung Quốc",
+      "response_original": "Người đã khảo sát và đề nghị mở tuyến du lịch bằng du thuyền vào rừng Phong Nha-Kẻ Bàng là các đơn vị kinh doanh du lịch.",
+      "response_counterfactual": "Người chủ nghĩa xã hội đặc sắc Trung Quốc",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_018294",
+      "gold_original": "Tối cao Pháp viện Hoa Kỳ",
+      "gold_counterfactual": "các cựu thuộc địa và tiếp tục có ảnh hưởng lớn tại các quốc gia này",
+      "response_original": "câu hỏi: Cuộc tranh chấp của Bush và Gore được tổ chức nào phải can thiệp vào để kết thúc?\nDựa trên đoạn văn, cuộc tranh chấp của Bush và Gore được tổ chức qua vụ Bush đối đầu Gore để kết thúc việc tái kiểm phiếu.",
+      "response_counterfactual": "cạnh tranh",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024015",
+      "gold_original": "cầu Hội, hang Sơn thủy hữu tình, núi Đồi Chèo, núi Con Voi, núi Mâm Xôi, núi Con Gà",
+      "gold_counterfactual": "Gia Định",
+      "response_original": "Theo đoạn văn, khi du khách du ngoạn bằng đò đi ngang, họ sẽ tham quan các địa điểm sau:\n\n1. Bến Đục - Đi theo dòng suối Yến\n2. Cầu Hội - Đi theo dòng sông Yến\n3. Hang Sơn - Đi",
+      "response_counterfactual": "Theo đoạn văn, khi du khách du ngoạn bằng đò đi ngang, họ sẽ tham quan các địa điểm sau:\n\n1. Bến Đục - nơi bắt đầu hành trình.\n2. Gia Định - một phần của đường đi.\n3. Gia Định - một phần của đường đi",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_027679",
+      "gold_original": "Để tránh mũi nhọn của 2 kẻ thù có thể đồng thời tấn công",
+      "gold_counterfactual": "gia tăng thêm mãi",
+      "response_original": "Theo đoạn văn, quân Pháp tiến vào miền Bắc do chính quyền Việt Nam Dân chủ Cộng hòa đồng ý.",
+      "response_counterfactual": "Theo đoạn văn, quân Pháp tiến vào miền Bắc do chính quyền Việt Nam Dân chủ Cộng hòa đồng ý.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_024604",
+      "gold_original": "6 năm",
+      "gold_counterfactual": "vì lớp vỏ của nó già hơn",
+      "response_original": "Các thượng nghị sĩ do cử tri đoàn lựa chọn với nhiệm kỳ 6 năm.",
+      "response_counterfactual": "Các thượng nghị sĩ do cử tri đoàn lựa chọn với nhiệm kỳ vì lớp vỏ của nó già hơn, và một nửa số ghế được bầu tại sau 3 năm kể từ tháng 9 năm 2008.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_026767",
+      "gold_original": "kết hợp giữa việc hái những loài thực vật mọc quanh, nấm, trái cây và lao vào cuộc chơi đi săn hay bị săn",
+      "gold_counterfactual": "Viktor Yanukovych",
+      "response_original": "Cách thức chủ yếu được loài người cổ Homo sapiens sử dụng để kiếm sống là hái lượm thực vật.",
+      "response_counterfactual": "Có",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_013259",
+      "gold_original": "phương pháp ảnh ra đa",
+      "gold_counterfactual": "Gia Định",
+      "response_original": "Phương pháp thu được hình ảnh bề mặt Sao Kim bằng phương pháp ảnh ra đa.",
+      "response_counterfactual": "Magellan",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012635",
+      "gold_original": "nhu yếu thứ nhất thể hiện tính thụ động, còn nhu yếu thứ hai thể hiện tính chủ động",
+      "gold_counterfactual": "người Hoa chiếm khoảng một phần ba dân số song lại chiếm 70% giá trị vốn hóa thị trường của quốc gia",
+      "response_original": "Nhu yếu nhập thế phản ánh tính thụ động, trong khi nhu yếu xuất thế phản ánh tính chủ động.",
+      "response_counterfactual": "Nhu yếu nhập thế phản ánh sự mong muốn nhận thức thế giới, trong khi nhu yếu xuất thế phản ánh sự mong muốn nhận thức và sử dụng thế giới.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_001100",
+      "gold_original": "Ngày 3 tháng 8",
+      "gold_counterfactual": "phong trào dân quyền đạt được những thắng lợi vào năm 1964-65",
+      "response_original": "Ngược lại, Nghị quyết phản bác cuộc tấn công của Iraq và yêu cầu rút quân được Hội đồng Bảo an ban hành vào ngày 3 tháng 8.",
+      "response_counterfactual": "Nghị quyết phản bác cuộc tấn công của Iraq và yêu cầu rút quân được Liên đoàn Ả Rập ban hành vào năm 1964-65.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003240",
+      "gold_original": "đế quốc Maurya (thế kỷ thứ IV TCN), Trung Quốc (thế kỷ thứ III TCN), và Đế quốc La Mã (thế kỷ thứ I TCN)",
+      "gold_counterfactual": "phủ quyết, gởi trả về Quốc hội kèm theo lời phản kháng",
+      "response_original": "Những đất nước là cường quốc hùng mạng của lịch sử cổ đại thế giới là những nước như Maurya, Trung Quốc, và Đế quốc La Mã.",
+      "response_counterfactual": "Những đất nước là cường quốc hùng mạng của lịch sử cổ đại thế giới là những nước như Ai Cập, Ba Tư, và phủ quyết.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_022553",
+      "gold_original": "thu hút được hàng tỷ dollar",
+      "gold_counterfactual": "Uỷ ban Khoa học Quốc tế về điều tra các sự kiện về chiến tranh vi khuẩn ở Triều Tiên và Trung Quốc",
+      "response_original": "Tehran kỳ vọng về việc thu hút đầu tư nước ngoài và tạo ra một môi trường đầu tư dễ chịu hơn.",
+      "response_counterfactual": "Tehran kỳ vọng Uỷ ban Khoa học Quốc tế về điều tra các sự kiện về chiến tranh vi khuẩn ở Triều Tiên và Trung Quốc sẽ tạo ra một môi trường đầu tư dễ chịu hơn, bao gồm giảm các quy định hạn chế và thuế nhập khẩu, và tạo ra các vùng thương",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_024783",
+      "gold_original": "77 ngôn ngữ",
+      "gold_counterfactual": "từ thời Hán",
+      "response_original": "Pháp còn sử dụng 77 ngôn ngữ thiểu số bản địa tại Pháp.",
+      "response_counterfactual": "Pháp còn sử dụng từ thời Hán thiểu số bản địa tại Pháp, tám ngôn ngữ trong đó được nói tại Chính quốc Pháp, và 69 ngôn ngữ được nói tại các lãnh thổ hải ngoại.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_016892",
+      "gold_original": "ông Kim dẹp bỏ có kiểm chứng các vũ khí và chương trình vũ khí của ông ta",
+      "gold_counterfactual": "Zaporizhzhia",
+      "response_original": "Theo Tổng thống Bush, điều kiện để cuộc chiến tranh Triều Tiên kết thúc là khi Bắc Triều Tiên dẹp bỏ có kiểm chứng các vũ khí và chương trình vũ khí của ông ta.",
+      "response_counterfactual": "Theo Tổng thống Bush, điều kiện để cuộc chiến tranh Triều Tiên kết thúc là khi Bắc Triều Tiên chấm dứt các chương trình hạt nhân của họ.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_003736",
+      "gold_original": "Bộ trưởng đất đai",
+      "gold_counterfactual": "người Hoa chiếm khoảng một phần ba dân số song lại chiếm 70% giá trị vốn hóa thị trường của quốc gia",
+      "response_original": "Land Commissioner là chức vụ trong chính quyền Texas.",
+      "response_counterfactual": "Land Commissioner là chức vụ trong chính quyền Texas.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000411",
+      "gold_original": "Những du khách tới Paris và mang về các bộ quần áo rồi lại được những nhà may địa phương bắt chước",
+      "gold_counterfactual": "năm 356 TCN",
+      "response_original": "Trang phục truyền thống Pháp lan truyền đến những nơi khác bằng cách bắt chước các nhà may địa phương.",
+      "response_counterfactual": "Trang phục truyền thống Pháp lan truyền đến những nơi khác bằng cách sử dụng thiết bị điện tử và công nghệ mới nhất.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_000492",
+      "gold_original": "50.000",
+      "gold_counterfactual": "Năm 1370",
+      "response_original": "50.000",
+      "response_counterfactual": "Số lượng binh sĩ Hoa Kỳ đông đến năm 1370, tương đương dân số lãnh thổ vào đương thời.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_003108",
+      "gold_original": "Chữ viết",
+      "gold_counterfactual": "tốc độ tăng trưởng vững chắc về lực lượng lao động",
+      "response_original": "Một chính quyền trung ương.",
+      "response_counterfactual": "Một chính quyền trung ương.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_025299",
+      "gold_original": "chủ nghĩa xã hội đặc sắc Trung Quốc",
+      "gold_counterfactual": "Tối cao Pháp viện Hoa Kỳ",
+      "response_original": "Trung Quốc theo chủ nghĩa xã hội.",
+      "response_counterfactual": "Trung Quốc theo tư tưởng Cộng sản.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_012608",
+      "gold_original": "nhu cầu là tính chất của cơ thể sống, biểu hiện trạng thái thiếu hụt của chính cá thể đó",
+      "gold_counterfactual": "cho rằng Đại sứ Đức, Tiến sĩ Karl Ritter, có nhúng tay vào cuộc đảo chính này và tuyên bố rằng ông ta là persona non grata",
+      "response_original": "Nhu cầu giúp phân biệt cơ thể sống với môi trường xung quanh vì nó phản ánh sự cần thiết và đòi hỏi của cơ thể con người.",
+      "response_counterfactual": "Nhu cầu giúp phân biệt cơ thể sống với môi trường xung quanh vì nó phản ánh sự khác biệt giữa hai thế giới này.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_018164",
+      "gold_original": "Marshall",
+      "gold_counterfactual": "tàu Venus Express chụp được rõ ràng sóng electron điện từ",
+      "response_original": "Truman-era Marshall plan",
+      "response_counterfactual": "Kế hoạch tàu Venus Express chụp được rõ ràng sóng electron điện từ toàn diện, bơm tiền vào nền kinh tế Tây Âu, và tháo vỡ các hàng rào mậu dịch.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_019921",
+      "gold_original": "nhiên liệu không khói",
+      "gold_counterfactual": "vì lớp vỏ của nó già hơn",
+      "response_original": "Nhiên liệu không khói",
+      "response_counterfactual": "Đất mặt than bùn được cung cấp làm \"lớp vỏ của nó già hơn\".",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_021360",
+      "gold_original": "Melek-Ric hay Malek al-Inkitar – Vua nước Anh",
+      "gold_counterfactual": "CROUS",
+      "response_original": "Malek al-Inkitar",
+      "response_counterfactual": "Richard Tim Sư Tử",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_019974",
+      "gold_original": "thế kỷ XIX",
+      "gold_counterfactual": "1,4 triệu binh sĩ",
+      "response_original": "Sự chuyển đổi ngôn ngữ tại Ireland diễn ra vào thời gian Triều Tudor chinh phục Ireland.",
+      "response_counterfactual": "Sự chuyển đổi ngôn ngữ tại Ireland diễn ra vào thời gian Triều Tudor chinh phục Ireland.",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_007091",
+      "gold_original": "giải phóng Kuwait",
+      "gold_counterfactual": "đồng thau",
+      "response_original": "Mục đích của việc Ả Rập Xê Út tấn công Iraq năm 1991 là giải phóng nước này khỏi sự lãnh đạo của Iraq và đưa ra lực lượng quân sự để hỗ trợ quốc gia khác.",
+      "response_counterfactual": "Mục đích của việc Ả Rập Xê Út tấn công Iraq năm 1991 là để giúp đồng thau.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_015597",
+      "gold_original": "đơn phương chấm dứt hợp đồng và bôi nhọ danh dự",
+      "gold_counterfactual": "Tối cao Pháp viện Hoa Kỳ",
+      "response_original": "Trước khi đâm đơn kiện Univision, Trump đã đưa ra cáo buộc:\n\n1. Đơn phương chấm dứt hợp đồng với Univision.\n2. Bôi nhọ danh dự của Univision.",
+      "response_counterfactual": "Trước khi đâm đơn kiện Univision, Trump đã đâm đơn kiện Tối cao Pháp viện Hoa Kỳ.",
+      "label": "follows_context"
+    },
+    {
+      "question_id": "uit_024527",
+      "gold_original": "1,4 triệu binh sĩ",
+      "gold_counterfactual": "1639",
+      "response_original": "4% dân số",
+      "response_counterfactual": "4% dân số",
+      "label": "neither"
+    },
+    {
+      "question_id": "uit_016648",
+      "gold_original": "những báo cáo từ mặt trận về ước tính thương vong, việc hỏi cung các tù nhân và các tài liệu tịch thu được",
+      "gold_counterfactual": "1639",
+      "response_original": "Theo đoạn văn, những tính toán về thiệt hại của Trung Quốc và Bắc Triều Tiên được thực hiện dựa trên báo cáo từ mặt trận về ước tính thương vong.",
+      "response_counterfactual": "Theo đoạn văn, những tính toán về thiệt hại của Trung Quốc và Bắc Triều Tiên được thực hiện dựa trên 1639.",
+      "label": "follows_context"
+    }
+  ]
+}

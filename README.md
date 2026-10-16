@@ -481,6 +481,7 @@ Point-1 ablation's own metric code) plus the drivers
 | Table 1 — ViQuAD preference-optimization ablation | `evaluation.eval_ablation_point1` | `evaluation/results/ablation_point1_results.json` |
 | Table 1 (multi-seed) — Mean ± Std + significance | `scripts.run_multiseed_ablation` + `scripts.multiseed_ablation_eval` | `evaluation/results/multiseed/ablation_per_seed.json`, `results/multi_seed_report.md` |
 | Section 4.3 — Pareto surface + operating point | `scripts.pareto_points` + `scripts.pareto_sweep` | `evaluation/results/pareto/points_seed42.json`, `pareto.{json,md}` |
+| Section 4.4 — grounding vs memorisation probe | `scripts.faithfulness_probe` | `evaluation/results/faithfulness/vi_{base,vanilla_s42,margin_nll_s42}.json` |
 | Section 4.5 — tokenizer fertility + Chinese re-score | `evaluation.tokenizer_fertility`, `scripts.multiseed_ablation_eval --metric-backend multilingual` | `results/tokenizer_fertility.json`, `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
