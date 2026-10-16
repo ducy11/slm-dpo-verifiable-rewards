@@ -14,7 +14,10 @@ from evaluation.multilingual_metrics import (
     evaluate_predictions,
     f1_score,
     fold_accents,
+    lcs_length,
+    max_rouge_l,
     normalize_answer,
+    rouge_l_score,
     tokenize,
     tokenizer_backend,
 )
@@ -115,6 +118,79 @@ class TestEnglish(unittest.TestCase):
         self.assertAlmostEqual(f1_score("seven classes", "seven", "en"), 2 / 3, places=6)
 
 
+class TestRougeL(unittest.TestCase):
+    """LCS-based ROUGE-L, added to answer the reviewer request for ROUGE-L."""
+
+    def test_lcs_length_basics(self):
+        self.assertEqual(lcs_length([], ["a"]), 0)
+        self.assertEqual(lcs_length(["a", "b", "c"], ["a", "c"]), 2)
+        self.assertEqual(lcs_length(["a", "b"], ["b", "a"]), 1)
+        self.assertEqual(lcs_length(["x", "y"], ["x", "y"]), 2)
+        self.assertEqual(lcs_length(["a"], ["b"]), 0)
+
+    def test_exact_match_is_one(self):
+        self.assertEqual(rouge_l_score("seven classes", "seven classes", "en"), 1.0)
+
+    def test_no_overlap_is_zero(self):
+        self.assertEqual(rouge_l_score("seven", "eight", "en"), 0.0)
+        self.assertEqual(rouge_l_score("北京", "上海", "zh"), 0.0)
+
+    def test_empty_inputs_are_zero(self):
+        self.assertEqual(rouge_l_score("", "seven", "en"), 0.0)
+        self.assertEqual(rouge_l_score("seven", "", "en"), 0.0)
+
+    def test_rouge_l_penalises_reordering_where_token_f1_does_not(self):
+        # Both tokens are present, so multiset F1 is perfect, but the order is
+        # wrong, so the longest common *subsequence* is only one token long.
+        self.assertAlmostEqual(f1_score("seven classes", "classes seven", "en"), 1.0)
+        self.assertAlmostEqual(
+            rouge_l_score("seven classes", "classes seven", "en"), 0.5, places=6)
+
+    def test_rouge_l_never_exceeds_token_f1(self):
+        # LCS is bounded by the multiset intersection, so this must hold for any
+        # pair; it is the property that makes ROUGE-L the stricter of the two.
+        pairs = [("bảy lớp từ", "bảy lớp"), ("the seven classes", "seven"),
+                 ("北京大学", "北京"), ("", "x")]
+        for pred, gold in pairs:
+            self.assertLessEqual(
+                rouge_l_score(pred, gold, "en") + 1e-9,
+                f1_score(pred, gold, "en") + 1e-9, (pred, gold))
+
+    def test_char_granularity_ignores_gaps(self):
+        # "abc" against "aXbXc": all three characters are recoverable in order,
+        # so precision is 1.0 and recall is 3/5 -> F = 0.75.
+        self.assertAlmostEqual(
+            rouge_l_score("abc", "aXbXc", "en", 1.0, "char"), 0.75, places=6)
+
+    def test_char_granularity_for_chinese(self):
+        self.assertAlmostEqual(
+            rouge_l_score("北京", "北京大学", "zh", 1.0, "char"), 2 / 3, places=6)
+
+    def test_beta_weights_recall(self):
+        # A short prediction fully contained in a long gold: precision 1.0,
+        # recall 0.25. A smaller beta weights precision, so it scores *higher*.
+        precision_oriented = rouge_l_score("a", "a b c d", "en", beta=0.5)
+        balanced = rouge_l_score("a", "a b c d", "en", beta=1.0)
+        recall_oriented = rouge_l_score("a", "a b c d", "en", beta=2.0)
+        # (1+b^2)*P*R / (R + b^2*P) with P=1, R=0.25 -> 0.625 / 0.4 / 0.294.
+        self.assertAlmostEqual(precision_oriented, 0.625, places=6)
+        self.assertAlmostEqual(balanced, 0.4, places=6)
+        self.assertAlmostEqual(recall_oriented, 0.2941176, places=6)
+        self.assertGreater(precision_oriented, balanced)
+        self.assertGreater(balanced, recall_oriented)
+
+    def test_invalid_granularity_raises(self):
+        with self.assertRaises(ValueError):
+            rouge_l_score("a", "a", "en", 1.0, "word")
+
+    def test_max_rouge_l_picks_the_best_gold(self):
+        self.assertAlmostEqual(
+            max_rouge_l("seven", ["eight", "seven"], "en"), 1.0)
+
+    def test_max_rouge_l_empty_golds(self):
+        self.assertEqual(max_rouge_l("seven", [], "en"), 0.0)
+
+
 class TestEvaluatePredictions(unittest.TestCase):
     def test_mean_metrics_and_backend(self):
         preds = ["北京", "上海"]
@@ -123,6 +199,16 @@ class TestEvaluatePredictions(unittest.TestCase):
         self.assertEqual(out["n"], 2)
         self.assertAlmostEqual(out["EM"], 0.5)
         self.assertIn("tokenizer", out)
+
+    def test_rouge_l_is_reported_at_both_granularities(self):
+        out = evaluate_predictions(["seven"], [["seven"]], "en")
+        self.assertAlmostEqual(out["ROUGE_L"], 1.0)
+        self.assertAlmostEqual(out["ROUGE_L_char"], 1.0)
+
+    def test_empty_reports_zero_rouge_l(self):
+        out = evaluate_predictions([], [], "en")
+        self.assertEqual(out["ROUGE_L"], 0.0)
+        self.assertEqual(out["ROUGE_L_char"], 0.0)
 
     def test_length_mismatch_raises(self):
         with self.assertRaises(ValueError):

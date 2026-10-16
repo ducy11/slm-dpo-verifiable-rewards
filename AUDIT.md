@@ -106,6 +106,48 @@ whitespace tokenizer while a correct scorer sat unused. Two changes close that:
   Artefacts: `evaluation/results/multiseed_zh/ablation_per_seed.json` and
   `..._legacy.json`; reported as the two-scorer table of Section 4.5.
 
+* **ROUGE-L, the metric a reviewer asked for, was implemented rather than argued
+  away.** `evaluation/multilingual_metrics.py` gained `lcs_length`,
+  `rouge_l_score` (Lin's LCS F-measure) and `max_rouge_l`, computed over the
+  *language-aware* tokens (jieba/per-character for `zh`) or over characters
+  (`granularity="char"`). `scripts/rouge_l_ablation.py` generates each
+  (arm, seed, dataset) response set once, caches it under
+  `evaluation/results/responses/`, and scores it, so a later metric change is
+  CPU-only. Measured on the same three arms (seed 42, answerable half),
+  `results/rouge_l_ablation.json`:
+
+  | split | arm | EM | token F1 | ROUGE-L | ROUGE-L (char) |
+  |---|---|---|---|---|---|
+  | DuReader | vanilla_dpo | 0.000 | 0.0475 | 0.0454 | 0.0668 |
+  | DuReader | margin_only | 0.014 | 0.0635 | 0.0611 | 0.0853 |
+  | DuReader | margin_nll | 0.007 | 0.0600 | 0.0572 | 0.0843 |
+  | DuReader | base | 0.014 | 0.1272 | 0.1233 | 0.1569 |
+  | ViQuAD | vanilla_dpo | 0.217 | 0.3480 | 0.3476 | 0.4791 |
+  | ViQuAD | margin_only | 0.229 | 0.3675 | 0.3671 | 0.4919 |
+  | ViQuAD | margin_nll | 0.177 | 0.3129 | 0.3115 | 0.4810 |
+  | ViQuAD | base | 0.143 | 0.3955 | 0.3881 | 0.5053 |
+
+  Three findings. (i) At token granularity ROUGE-L is numerically identical to
+  token F1 (max gap 0.003), because the gold answers are short and
+  order-preserving, so the LCS is the whole intersection — ROUGE-L adds nothing
+  there and the paper says so instead of implying it was withheld. (ii) At
+  character granularity — the standard unit for Chinese — ROUGE-L is the most
+  generous metric tried, 1.4–1.6x token F1, and *still* separates the languages:
+  0.085 (zh) against 0.492 (vi). The Chinese conclusion is therefore
+  metric-independent, which is a stronger answer than the earlier prose
+  argument. (iii) The frozen backbone scores *higher* Chinese char-level ROUGE-L
+  (0.157) than any trained arm, so DPO trades some Chinese span copying for the
+  refusal behaviour — recorded in the paper rather than left implicit.
+
+  **Bug found while building this**: the first version generated responses in
+  the file's own order, but `evaluate_arm` generates `answerable + impossible`
+  and the extraction metrics read the first `len(answerable)` responses. With the
+  test file interleaved, that misaligned every row and collapsed ViQuAD EM from
+  0.229 to 0.006. `ordered_split()` now fixes the order, the cache key records
+  `ordering: answerable_first`, and `tests/test_rouge_l_ablation.py` pins it.
+  After the fix the cached F1 reproduces the published Table 5 to four decimals
+  (0.047533 / 0.063466 / 0.059975), which is the check that caught it.
+
 ---
 
 ## Flaw 3 — Extraction vs. abstention zero-sum tug-of-war

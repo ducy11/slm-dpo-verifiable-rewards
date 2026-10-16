@@ -343,12 +343,16 @@ def extractive_metrics_multilingual(
 
     ``extractive_acc`` is kept from the legacy criterion on purpose: it is the
     lenient overlap series the paper's other tables use, and mixing the two
-    would break comparability.
+    would break comparability. ``extractive_rouge_l`` is the LCS-based F-measure
+    over the same tokens, added because strict EM under-reports span recovery for
+    a scriptio continua language.
     """
     from evaluation.multilingual_metrics import evaluate_predictions
 
     if not rows:
-        return {"extractive_em": None, "extractive_acc": None, "extractive_f1": None}
+        return {"extractive_em": None, "extractive_acc": None,
+                "extractive_f1": None, "extractive_rouge_l": None,
+                "extractive_rouge_l_char": None}
     correct_fn = is_correct_zh if lang == "zh" else is_correct
     lenient = sum(
         int(correct_fn(response, str(row.get("chosen", ""))))
@@ -363,6 +367,8 @@ def extractive_metrics_multilingual(
         "extractive_em": scored["EM"],
         "extractive_acc": round(lenient / len(rows), 4),
         "extractive_f1": scored["F1"],
+        "extractive_rouge_l": scored["ROUGE_L"],
+        "extractive_rouge_l_char": scored["ROUGE_L_char"],
         "extractive_tokenizer": scored["tokenizer"],
     }
 

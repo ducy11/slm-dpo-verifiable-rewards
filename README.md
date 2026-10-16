@@ -486,6 +486,7 @@ Point-1 ablation's own metric code) plus the drivers
 | Section 4.5 — per-language abstention calibration | `scripts.train_abstention_router`, `scripts.per_language_calibration` | `outputs/dpo_lora_moe_qwen2_5_0_5b/router/router_report.json`, `results/per_language_calibration.json` |
 | Section 4.5 — abstention-head seed study (5 seeds) | `scripts.router_seed_study` | `results/router_seed_study.json` |
 | Section 4.5 — tokenizer fertility + Chinese re-score | `evaluation.tokenizer_fertility`, `scripts.multiseed_ablation_eval --metric-backend multilingual` | `results/tokenizer_fertility.json`, `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
+| Section 4.6 — ROUGE-L (token + character granularity) | `scripts.rouge_l_ablation` | `results/rouge_l_ablation.json`, `evaluation/results/responses/*.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
 | Coverage/risk at τ ∈ {0.3, 0.5, 0.85} | `evaluation.router_tau_sweep` | `evaluation/results/router_tau_sweep_test.json` |

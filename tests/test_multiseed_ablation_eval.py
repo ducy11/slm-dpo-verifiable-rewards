@@ -64,16 +64,33 @@ class TestAdapterLayout(unittest.TestCase):
 
 class TestMetricMap(unittest.TestCase):
     def test_canonical_keys_present(self):
-        # The claim in the paper is about EM / Acc / F1 / refusal F1.
-        for key in ("EM", "Acc", "F1", "Refusal_P", "Refusal_R", "Refusal_F1"):
+        # The claim in the paper is about EM / Acc / F1 / ROUGE-L / refusal F1.
+        for key in ("EM", "Acc", "F1", "ROUGE_L", "ROUGE_L_char",
+                    "Refusal_P", "Refusal_R", "Refusal_F1"):
             self.assertIn(key, METRIC_MAP)
 
     def test_values_are_evaluate_arm_output_keys(self):
         expected = {
             "extractive_em", "extractive_acc", "extractive_f1",
+            "extractive_rouge_l", "extractive_rouge_l_char",
             "refusal_precision", "refusal_recall", "refusal_f1",
         }
         self.assertEqual(set(METRIC_MAP.values()), expected)
+
+    def test_extraction_values_are_emitted_by_the_scorer(self):
+        """Every extraction key must be one the multilingual scorer really returns.
+
+        Without this, adding a metric to ``METRIC_MAP`` and forgetting to emit it
+        from ``extractive_metrics_multilingual`` would silently write ``None``
+        into the canonical table.
+        """
+        from evaluation.eval_ablation_point1 import extractive_metrics_multilingual
+
+        emitted = set(extractive_metrics_multilingual(
+            [{"chosen": "seven"}], ["seven"], "en"))
+        for metric, key in METRIC_MAP.items():
+            if key.startswith("extractive_"):
+                self.assertIn(key, emitted, metric)
 
     def test_metric_backends(self):
         # 'multilingual' is the language-aware scorer needed for Chinese.
