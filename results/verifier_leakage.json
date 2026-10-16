@@ -1,0 +1,69 @@
+{
+  "splits": {
+    "ViQuAD": {
+      "lang": "vi",
+      "n": 286,
+      "gold_supervised": {
+        "n": 286,
+        "separation": 0.917832,
+        "mean_margin": 0.609437,
+        "ties": 47
+      },
+      "reference_free": {
+        "n": 286,
+        "separation": 0.95979,
+        "mean_margin": 0.514731,
+        "ties": 21
+      }
+    },
+    "SQuAD": {
+      "lang": "en",
+      "n": 500,
+      "gold_supervised": {
+        "n": 500,
+        "separation": 0.881,
+        "mean_margin": 0.638713,
+        "ties": 119
+      },
+      "reference_free": {
+        "n": 500,
+        "separation": 0.985,
+        "mean_margin": 0.677193,
+        "ties": 5
+      }
+    },
+    "DuReader": {
+      "lang": "zh",
+      "n": 349,
+      "gold_supervised": {
+        "n": 349,
+        "separation": 0.998567,
+        "mean_margin": 0.823928,
+        "ties": 1
+      },
+      "reference_free": {
+        "n": 349,
+        "separation": 0.929799,
+        "mean_margin": 0.660452,
+        "ties": 11
+      }
+    }
+  },
+  "pooled": {
+    "n": 1135,
+    "gold_supervised": {
+      "n": 1135,
+      "separation": 0.926432,
+      "mean_margin": 0.688288,
+      "ties": 167
+    },
+    "reference_free": {
+      "n": 1135,
+      "separation": 0.961674,
+      "mean_margin": 0.631108,
+      "ties": 37
+    },
+    "winner_agreement": 0.821145
+  },
+  "separation_drop": -0.035242
+}

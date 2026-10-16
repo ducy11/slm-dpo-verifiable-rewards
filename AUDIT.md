@@ -217,3 +217,52 @@ tests/test_context_verifier.py        NEW
 tests/test_lora_config.py             NEW
 tests/test_lang_balancing.py          NEW
 ```
+
+---
+
+## Flaw 4 (router overfitting / distribution shift) — comprehensive fix
+
+Two pre-existing defects were found and repaired while doing this, and the
+calibration question was then answered with measurements rather than wording.
+
+**Bug 1 — `collect()` had no header.** `scripts/train_abstention_router.py`
+contained the body of `collect()` sitting unreachable after
+`calibrate_router`'s `return`, so `main()` died with
+`NameError: name 'collect' is not defined` before extracting a single hidden
+state. The router could not be trained at all from this checkout.
+
+**Bug 2 — the calibration was fitted on the wrong quantity.** The abstention
+head is a 2-way classifier trained with cross-entropy, so
+`P(abstain) = softmax(z)[1] = sigmoid(z1 - z0)`. `evaluate_router` scored that,
+but `calibrate_router` fitted temperature and the threshold on `sigmoid(z1)`
+alone. The two are different distributions, which is why the stored `tau` did
+not correspond to the reported AUROC. Both now use the logit difference
+`d = z1 - z0`.
+
+**Measured, after the fix** (`scripts/per_language_calibration.py`,
+`results/per_language_calibration.json`):
+
+| quantity | original | regularised re-train |
+|---|---|---|
+| train AUROC | 0.7992 | **0.7387** |
+| validation AUROC | 0.6492 | **0.6529** |
+| gap | 0.1500 | **0.0862** |
+
+The anti-overfitting configuration (dropout 0.3, LayerNorm, L2 decay,
+three-layer aggregation) roughly halves the gap but does not close it — at 0.5B
+the answerability signal really is this thin. Temperature scaling on the pooled
+validation split gives `T = 1.29` (ECE 0.037 -> 0.029).
+
+**A single global `tau` is wrong per language**, which is the substantive
+finding. On the test split, at the hardcoded `tau = 0.5`:
+
+| lang | AUROC | abstain rate | refusal F1 at `tau=0.5` | at global calibrated `tau` | at per-language `tau*` |
+|---|---|---|---|---|---|
+| vi | 0.5320 | 0.007 | **0.0000** | 0.5561 | **0.5662** |
+| en | 0.6225 | 0.452 | 0.5169 | 0.5840 | 0.5840 |
+| zh | 0.6877 | 0.719 | 0.7380 | 0.7514 | **0.7653** |
+
+Per-language thresholds `tau* = 0.38 (vi), 0.31 (en), 0.45 (zh)` were fitted on
+each language's own validation rows. Vietnamese abstention stays at AUROC 0.53 —
+chance — at every threshold, because calibration can move the operating point but
+cannot create signal the representation does not carry.

@@ -482,6 +482,8 @@ Point-1 ablation's own metric code) plus the drivers
 | Table 1 (multi-seed) — Mean ± Std + significance | `scripts.run_multiseed_ablation` + `scripts.multiseed_ablation_eval` | `evaluation/results/multiseed/ablation_per_seed.json`, `results/multi_seed_report.md` |
 | Section 4.3 — Pareto surface + operating point | `scripts.pareto_points` + `scripts.pareto_sweep` | `evaluation/results/pareto/points_seed42.json`, `pareto.{json,md}` |
 | Section 4.4 — grounding vs memorisation probe | `scripts.faithfulness_probe` | `evaluation/results/faithfulness/vi_{base,vanilla_s42,margin_nll_s42}.json` |
+| Section 4.4 — gold-span vs reference-free verifier | `scripts.verifier_leakage_audit` | `results/verifier_leakage.json` |
+| Section 4.5 — per-language abstention calibration | `scripts.train_abstention_router`, `scripts.per_language_calibration` | `outputs/dpo_lora_moe_qwen2_5_0_5b/router/router_report.json`, `results/per_language_calibration.json` |
 | Section 4.5 — tokenizer fertility + Chinese re-score | `evaluation.tokenizer_fertility`, `scripts.multiseed_ablation_eval --metric-backend multilingual` | `results/tokenizer_fertility.json`, `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
@@ -539,10 +541,14 @@ artefact is not misled by a single headline number.
   reports EM = 0 everywhere, while a character-level scorer recovers EM 0.007–0.014 and F1
   0.048–0.064 (vs 0.041–0.057). Refusal metrics are identical either way, and both scorers
   agree the magnitude is negligible — the *claim* holds, the old "EM = 0" wording did not.
-* **The reported threshold is fixed.** Every end-to-end number uses τ = 0.5. The router
-  stores a τ calibrated on the validation split (`threshold_objective: "fpr95"` in
-  `configs/moe_config.json`) but no published number uses it, and the calibration is
-  global rather than per-language.
+* **The reported threshold is fitted per language.** The router stores a
+  validation-calibrated threshold, but it is one global FPR-at-95%-TPR value; at
+  the hardcoded τ = 0.5 the Vietnamese refusal F1 on the test split is exactly
+  zero, and per-language thresholds (τ* = 0.38 vi / 0.31 en / 0.45 zh) lift it to
+  0.57. See `results/per_language_calibration.json` and Section 4.5.
+* **The router is regularised but still shifted.** Dropout 0.3, LayerNorm, L2
+  decay and three-layer hidden-state aggregation halve the train/held-out AUROC
+  gap (0.150 → 0.086) without closing it.
 * **The verifier cannot always separate candidates:** 14.7 % of test pairs have a
   non-positive reward margin (mean margin 0.688). Such pairs were filtered before weighting,
   so the rectified weighting never fires on them.
