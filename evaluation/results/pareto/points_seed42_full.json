@@ -1,0 +1,263 @@
+{
+  "points": {
+    "g0_a0": {
+      "gamma": 0.0,
+      "alpha": 0.0,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.2114,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.3714,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3601,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4375,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.1892,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.2642,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g0_a1": {
+      "gamma": 0.0,
+      "alpha": 1.0,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.1771,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.36,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3212,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4565,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.3784,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.4138,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g1_a0": {
+      "gamma": 1.0,
+      "alpha": 0.0,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.2229,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.4,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3844,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4211,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.1441,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.2148,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g1_a0.25": {
+      "gamma": 1.0,
+      "alpha": 0.25,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.2,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.3714,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3502,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4625,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.3333,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.3874,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g1_a0.5": {
+      "gamma": 1.0,
+      "alpha": 0.5,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.1714,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.3429,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3221,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4674,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.3874,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.4236,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g1_a1": {
+      "gamma": 1.0,
+      "alpha": 1.0,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.1771,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.3657,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3271,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4516,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.3784,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.4118,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    },
+    "g2_a1": {
+      "gamma": 2.0,
+      "alpha": 1.0,
+      "n_seeds": 1,
+      "metrics": {
+        "EM": {
+          "mean": 0.1771,
+          "std": 0.0,
+          "n": 1
+        },
+        "Acc": {
+          "mean": 0.36,
+          "std": 0.0,
+          "n": 1
+        },
+        "F1": {
+          "mean": 0.3255,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_P": {
+          "mean": 0.4494,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_R": {
+          "mean": 0.3604,
+          "std": 0.0,
+          "n": 1
+        },
+        "Refusal_F1": {
+          "mean": 0.4,
+          "std": 0.0,
+          "n": 1
+        }
+      }
+    }
+  }
+}

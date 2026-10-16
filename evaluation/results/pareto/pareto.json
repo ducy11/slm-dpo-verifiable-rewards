@@ -12,12 +12,26 @@
       "key": "g0_a0",
       "metrics": {
         "EM": 0.2114,
-        "Acc": 0.3695,
-        "F1": 0.3616,
-        "Refusal_P": 0.436833,
+        "Acc": 0.3714,
+        "F1": 0.3601,
+        "Refusal_P": 0.4375,
         "Refusal_R": 0.1892,
-        "Refusal_F1": 0.263967,
-        "H_Macro": 0.305165
+        "Refusal_F1": 0.2642,
+        "H_Macro": 0.304784
+      }
+    },
+    {
+      "gamma": 0.0,
+      "alpha": 1.0,
+      "key": "g0_a1",
+      "metrics": {
+        "EM": 0.1771,
+        "Acc": 0.36,
+        "F1": 0.3212,
+        "Refusal_P": 0.4565,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4138,
+        "H_Macro": 0.361667
       }
     },
     {
@@ -25,13 +39,41 @@
       "alpha": 0.0,
       "key": "g1_a0",
       "metrics": {
-        "EM": 0.217133,
-        "Acc": 0.3924,
-        "F1": 0.378767,
-        "Refusal_P": 0.409367,
-        "Refusal_R": 0.1351,
-        "Refusal_F1": 0.203167,
-        "H_Macro": 0.264473
+        "EM": 0.2229,
+        "Acc": 0.4,
+        "F1": 0.3844,
+        "Refusal_P": 0.4211,
+        "Refusal_R": 0.1441,
+        "Refusal_F1": 0.2148,
+        "H_Macro": 0.275598
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.25,
+      "key": "g1_a0.25",
+      "metrics": {
+        "EM": 0.2,
+        "Acc": 0.3714,
+        "F1": 0.3502,
+        "Refusal_P": 0.4625,
+        "Refusal_R": 0.3333,
+        "Refusal_F1": 0.3874,
+        "H_Macro": 0.367862
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.5,
+      "key": "g1_a0.5",
+      "metrics": {
+        "EM": 0.1714,
+        "Acc": 0.3429,
+        "F1": 0.3221,
+        "Refusal_P": 0.4674,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4236,
+        "H_Macro": 0.365942
       }
     },
     {
@@ -39,13 +81,27 @@
       "alpha": 1.0,
       "key": "g1_a1",
       "metrics": {
-        "EM": 0.1752,
-        "Acc": 0.3638,
-        "F1": 0.325533,
-        "Refusal_P": 0.453567,
-        "Refusal_R": 0.3814,
-        "Refusal_F1": 0.414367,
-        "H_Macro": 0.364617
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4516,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4118,
+        "H_Macro": 0.364595
+      }
+    },
+    {
+      "gamma": 2.0,
+      "alpha": 1.0,
+      "key": "g2_a1",
+      "metrics": {
+        "EM": 0.1771,
+        "Acc": 0.36,
+        "F1": 0.3255,
+        "Refusal_P": 0.4494,
+        "Refusal_R": 0.3604,
+        "Refusal_F1": 0.4,
+        "H_Macro": 0.358925
       }
     }
   ],
@@ -56,12 +112,12 @@
       "key": "g0_a0",
       "metrics": {
         "EM": 0.2114,
-        "Acc": 0.3695,
-        "F1": 0.3616,
-        "Refusal_P": 0.436833,
+        "Acc": 0.3714,
+        "F1": 0.3601,
+        "Refusal_P": 0.4375,
         "Refusal_R": 0.1892,
-        "Refusal_F1": 0.263967,
-        "H_Macro": 0.305165
+        "Refusal_F1": 0.2642,
+        "H_Macro": 0.304784
       }
     },
     {
@@ -69,13 +125,41 @@
       "alpha": 0.0,
       "key": "g1_a0",
       "metrics": {
-        "EM": 0.217133,
-        "Acc": 0.3924,
-        "F1": 0.378767,
-        "Refusal_P": 0.409367,
-        "Refusal_R": 0.1351,
-        "Refusal_F1": 0.203167,
-        "H_Macro": 0.264473
+        "EM": 0.2229,
+        "Acc": 0.4,
+        "F1": 0.3844,
+        "Refusal_P": 0.4211,
+        "Refusal_R": 0.1441,
+        "Refusal_F1": 0.2148,
+        "H_Macro": 0.275598
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.25,
+      "key": "g1_a0.25",
+      "metrics": {
+        "EM": 0.2,
+        "Acc": 0.3714,
+        "F1": 0.3502,
+        "Refusal_P": 0.4625,
+        "Refusal_R": 0.3333,
+        "Refusal_F1": 0.3874,
+        "H_Macro": 0.367862
+      }
+    },
+    {
+      "gamma": 1.0,
+      "alpha": 0.5,
+      "key": "g1_a0.5",
+      "metrics": {
+        "EM": 0.1714,
+        "Acc": 0.3429,
+        "F1": 0.3221,
+        "Refusal_P": 0.4674,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4236,
+        "H_Macro": 0.365942
       }
     },
     {
@@ -83,13 +167,13 @@
       "alpha": 1.0,
       "key": "g1_a1",
       "metrics": {
-        "EM": 0.1752,
-        "Acc": 0.3638,
-        "F1": 0.325533,
-        "Refusal_P": 0.453567,
-        "Refusal_R": 0.3814,
-        "Refusal_F1": 0.414367,
-        "H_Macro": 0.364617
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4516,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4118,
+        "H_Macro": 0.364595
       }
     }
   ]
