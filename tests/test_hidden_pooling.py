@@ -94,3 +94,48 @@ class TestCallSites:
 
         assert POOL_SCHEMA
         assert hidden_cache_path("test", 3).endswith(f"_L3_{POOL_SCHEMA}.pt")
+
+
+class TestOperatingPointArtifact:
+    """Table 3's caption quotes this file, so it must carry every field quoted."""
+
+    PATH = os.path.join(REPO_ROOT, "results", "confusion_at_operating_point.json")
+    REQUIRED = ("tau", "matrix", "branch_accuracy", "abstain_rate", "precision",
+                "recall", "f1", "confusion")
+
+    def _load(self):
+        import json
+
+        if not os.path.exists(self.PATH):
+            import pytest
+
+            pytest.skip("results/confusion_at_operating_point.json not generated")
+        with open(self.PATH, encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_both_operating_points_are_present(self):
+        blob = self._load()
+        assert set(blob["operating_points"]) >= {"tau_0.5",
+                                                 "per_language_calibrated"}
+
+    def test_every_quoted_field_exists(self):
+        blob = self._load()
+        for name, point in blob["operating_points"].items():
+            for field in self.REQUIRED:
+                assert field in point, f"{name} is missing {field!r}"
+
+    def test_matrix_is_four_by_four_and_sums_to_the_split(self):
+        blob = self._load()
+        for name, point in blob["operating_points"].items():
+            matrix = point["matrix"]
+            assert len(matrix) == 4 and all(len(r) == 4 for r in matrix), name
+            assert sum(sum(r) for r in matrix) == blob["n"], name
+
+    def test_calibration_trades_precision_for_recall(self):
+        # The caption's claim: tau* reaches a higher refusal F1 but over-refuses.
+        blob = self._load()
+        base = blob["operating_points"]["tau_0.5"]
+        cal = blob["operating_points"]["per_language_calibrated"]
+        assert cal["f1"] > base["f1"]
+        assert cal["abstain_rate"] > base["abstain_rate"]
+        assert cal["branch_accuracy"] < base["branch_accuracy"]
