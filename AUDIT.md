@@ -295,6 +295,12 @@ three-layer aggregation) roughly halves the gap but does not close it — at 0.5
 the answerability signal really is this thin. Temperature scaling on the pooled
 validation split gives `T = 1.29` (ECE 0.037 -> 0.029).
 
+> **Superseded by Flaw 4b.** The rows above were measured before the pooling bug
+> was found; re-measuring on the corrected representation gives train 0.7606,
+> validation 0.6709 and `T = 1.19 ± 0.06`, and ECE no longer improves
+> (0.050 -> 0.055). The numbers are left in place so the audit trail shows what
+> was true when the fix was made; the current values are the ones in the paper.
+
 **Seed replication (closes the Table 3 single-seed caveat).** The manuscript
 originally carried a caveat claiming a seed-replicated router would need
 re-training all three language experts (~30 GPU-hours). That is true end-to-end
@@ -306,17 +312,21 @@ head can be re-trained per seed in seconds. `scripts/router_seed_study.py`
 
 | quantity | mean ± std over 5 seeds |
 |---|---|
-| train AUROC | 0.7411 ± 0.0043 |
-| validation AUROC | 0.6477 ± 0.0055 |
-| test AUROC | 0.6493 ± 0.0040 |
-| train/validation gap | 0.0933 ± 0.0096 |
+| train AUROC | 0.7642 ± 0.0037 |
+| validation AUROC | 0.6728 ± 0.0018 |
+| test AUROC | 0.6582 ± 0.0020 |
+| train/validation gap | 0.0913 ± 0.0041 |
 | language-routing accuracy | 1.0000 ± 0.0000 |
-| test AUROC, vi / en / zh | 0.5272 ± 0.0100 / 0.6203 ± 0.0067 / 0.6893 ± 0.0016 |
-| refusal F1 @ τ=0.5, vi / en / zh | 0.0512 ± 0.0639 / 0.5299 ± 0.0195 / 0.7315 ± 0.0103 |
+| test AUROC, vi / en / zh | 0.5310 ± 0.0066 / 0.6324 ± 0.0064 / 0.7013 ± 0.0022 |
+| refusal F1 @ τ=0.5, vi / en / zh | 0.0370 ± 0.0378 / 0.5444 ± 0.0267 / 0.7240 ± 0.0208 |
+
+These are the values after the Flaw 4b pooling fix; the first version of this
+study, run on the unmasked representation, gave train 0.7411 ± 0.0043, validation
+0.6477 ± 0.0055, test 0.6493 ± 0.0040 and a gap of 0.0933 ± 0.0096.
 
 Two consequences. (i) The regularisation gain is not a lucky seed: the gap is
-stable at 0.093 ± 0.010, and the single-seed 0.0862 sits inside one standard
-deviation. (ii) Vietnamese refusal F1 at the global threshold has a standard
+stable at 0.091 ± 0.004, well below the 0.1500 the unregularised head showed.
+(ii) Vietnamese refusal F1 at the global threshold has a standard
 deviation *larger than its own mean*, so τ=0.5 is not merely poor for Vietnamese
 but unstable — which strengthens, rather than weakens, the per-language-τ
 recommendation. Zero variance in language routing confirms the analytical claim
