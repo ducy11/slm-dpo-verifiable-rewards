@@ -7,7 +7,17 @@
     "zh": "outputs/vr_dpo_zh_margin_anchor/final"
   },
   "router_path": "outputs/dpo_lora_moe_qwen2_5_0_5b/router/abstention_router.pt",
-  "refusal_threshold": 0.5,
+  "refusal_threshold": null,
+  "refusal_threshold_note": "null = use the tau calibrated on the validation split and stored in the router checkpoint (see scripts/train_abstention_router.py --threshold-objective). A numeric value here overrides it for a fixed-threshold sweep.",
+  "router": {
+    "num_layers": 3,
+    "dropout": 0.3,
+    "weight_decay": 0.05,
+    "use_layer_norm": true,
+    "threshold_objective": "fpr95",
+    "target_tpr": 0.95,
+    "note": "Task-4 anti-overfitting config: multi-layer aggregation, dropout >= 0.3, LayerNorm, L2 decay, and a calibrated threshold instead of a hard-coded 0.5."
+  },
   "hidden_size": 896,
   "num_experts": 4,
   "languages": [

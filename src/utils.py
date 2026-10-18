@@ -7,11 +7,57 @@ keep working while new data can be written as streaming-friendly ``.jsonl``.
 """
 import json
 import os
+import random
 from typing import Any, Iterable, List
 
 
 def _is_jsonl(path: str) -> bool:
     return path.lower().endswith(".jsonl")
+
+
+def set_global_seed(seed: int, deterministic: bool = False) -> None:
+    """Seed every RNG that affects a training or evaluation run.
+
+    The baseline pipeline seeded nothing but ``torch.manual_seed`` inside the
+    *data-generation* script, so two runs of the same config were not
+    reproducible and a single number could not be interpreted. This helper
+    seeds Python, NumPy and PyTorch (CPU + all CUDA devices) from one value.
+
+    ``deterministic`` additionally forces cuDNN into deterministic mode and asks
+    PyTorch for deterministic kernels. That is slower and can raise for
+    operations with no deterministic implementation, so ``warn_only=True`` is
+    used: a run stays reproducible where the kernel allows it instead of
+    aborting. ``CUBLAS_WORKSPACE_CONFIG`` is set (not overwritten) because
+    ``torch.use_deterministic_algorithms`` requires it before the first cuBLAS
+    handle is created.
+
+    Torch/NumPy are imported lazily so this module stays importable (and
+    unit-testable) on a CPU-only machine with neither installed.
+    """
+    random.seed(seed)
+    try:
+        import numpy as np
+
+        np.random.seed(seed)
+    except ImportError:  # pragma: no cover - numpy always present in practice
+        pass
+
+    try:
+        import torch
+    except ImportError:  # pragma: no cover - torch always present in practice
+        return
+
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    if deterministic:
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        try:
+            torch.use_deterministic_algorithms(True, warn_only=True)
+        except Exception:  # pragma: no cover - older torch without warn_only
+            pass
 
 
 def read_records(path: str) -> List[dict]:

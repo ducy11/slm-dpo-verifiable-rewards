@@ -54,6 +54,33 @@ class GroundedRewardScorer:
         self._verifier = VerifiableRewardVerifier(
             alias_weight=alias_weight, fact_weight=fact_weight
         )
+        # Lazily built reference-free scorer (see ``score_reference_free``).
+        self._reference_free = None
+
+    # -- reference-free variant --------------------------------------------
+    def score_reference_free(
+        self,
+        candidate: str,
+        context: str,
+        question: str,
+        lang: str = "en",
+        is_impossible: bool = False,
+    ) -> Dict[str, Any]:
+        """Reward by **context grounding only** -- no gold answer involved.
+
+        Delegates to :class:`src.context_verifier.ContextGroundingVerifier`. The
+        gold-span-based :meth:`score` above is retained for the supervisory
+        pre-filter and for comparability with the baseline, but it must not be
+        used as the DPO reward: anchoring the reward on the gold span is what
+        turned DPO into pseudo-SFT (see ``AUDIT.md``, Flaw 5).
+        """
+        if self._reference_free is None:
+            from src.context_verifier import ContextGroundingVerifier
+
+            self._reference_free = ContextGroundingVerifier()
+        return self._reference_free.score(
+            candidate, context, question, lang=lang, is_impossible=is_impossible
+        )
 
     # -- components ---------------------------------------------------------
     def alias_score(self, candidate: str, aliases: Sequence[str], lang: str) -> float:

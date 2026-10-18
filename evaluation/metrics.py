@@ -155,3 +155,83 @@ def calibration_report(
         "eaurc": eaurc(curve, n, n_correct),
         "mean_confidence": round(sum(float(c) for c in confidences) / n, 6) if n else 0.0,
     }
+
+
+# ---------------------------------------------------------------------------
+# Ranking metrics (abstention discrimination) + joint operating-point score
+# ---------------------------------------------------------------------------
+def auroc(scores: Sequence[float], labels: Sequence[int]) -> float:
+    """Rank-based AUROC with tie-averaged ranks (0.5 = chance, 1.0 = perfect).
+
+    The baseline kept this inside ``scripts/train_abstention_router.py`` as a
+    private helper; it is promoted here so every arm (including the
+    non-router ones scored by ``scripts/multiseed_eval.py``) can report AUROC
+    from one implementation.
+    """
+    if len(scores) != len(labels):
+        raise ValueError("scores and labels must have equal length")
+    pairs = list(zip((float(s) for s in scores), labels))
+    pos = [s for s, y in pairs if y == 1]
+    neg = [s for s, y in pairs if y == 0]
+    if not pos or not neg:
+        return 0.0
+    ranked = sorted(range(len(pairs)), key=lambda i: pairs[i][0])
+    ranks = [0.0] * len(pairs)
+    i = 0
+    while i < len(ranked):
+        j = i
+        while j + 1 < len(ranked) and pairs[ranked[j + 1]][0] == pairs[ranked[i]][0]:
+            j += 1
+        avg = (i + j) / 2.0 + 1.0  # 1-based average rank for ties
+        for k in range(i, j + 1):
+            ranks[ranked[k]] = avg
+        i = j + 1
+    sum_pos = sum(ranks[idx] for idx, (_, y) in enumerate(pairs) if y == 1)
+    n1, n0 = len(pos), len(neg)
+    return (sum_pos - n1 * (n1 + 1) / 2.0) / (n1 * n0)
+
+
+def au_rc(
+    confidences: Sequence[float],
+    correct: Sequence[int],
+    normalise: bool = True,
+) -> float:
+    """Area under the risk-coverage curve, optionally excess-normalised.
+
+    This is the joint extraction/abstention operating-point metric Task 3 asks
+    for: it scores a *whole* risk-coverage curve in one number (lower is
+    better), so two configurations can be compared at every threshold instead of
+    at one arbitrary point. ``normalise=True`` returns E-AURC (AURC minus the
+    optimal curve), which is 0 for a perfect confidence ranking and comparable
+    across sample sets of different size.
+    """
+    n = len(confidences)
+    if n == 0:
+        return 0.0
+    n_correct = sum(int(y) for y in correct)
+    curve = risk_coverage_curve(confidences, correct)
+    if not normalise:
+        return aurc(curve)
+    return eaurc(curve, n, n_correct)
+
+
+def f1_abstention_macro(
+    extraction_f1: float,
+    refusal_f1: float,
+    extraction_weight: float = 0.5,
+) -> float:
+    """Weighted harmonic mean of extraction and refusal F1 (H-Macro).
+
+    ``balanced_f1`` uses *accuracies*; this variant uses the F1 scores, so it is
+    the harmonised operating-point score the paper asked for and cannot be gamed
+    by trading one axis entirely for the other (either F1 at 0 collapses it).
+    """
+    e, r = float(extraction_f1), float(refusal_f1)
+    w = min(max(float(extraction_weight), 0.0), 1.0)
+    if e <= 0.0 or r <= 0.0:
+        return 0.0
+    denom = w / e + (1.0 - w) / r
+    if denom <= 0.0:
+        return 0.0
+    return round(1.0 / denom, 6)
+

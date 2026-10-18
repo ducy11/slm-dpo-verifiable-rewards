@@ -1,0 +1,146 @@
+# Audit: Five Statistical & Design Flaws — `fix/multilingual-dpo-robustness`
+
+Scope: *Grounded Preference Optimization for Reliable Small Language Models in
+Multilingual QA* (Qwen2.5-0.5B-Instruct, margin-weighted DPO + NLL anchor +
+abstention-routing LoRA-MoE). Every claim below is tied to a file and a line in
+the **baseline** commit (`chore: baseline recovered codebase`), so it can be
+re-verified with `git show <commit>:<path> | sed -n '<line>p'`.
+
+The five flaws map onto the code as follows.
+
+---
+
+## Flaw 1 — Single-run fallacy (no variance, no significance)
+
+| Location | Evidence |
+|---|---|
+| `README.md` §*Scope, limitations* | *"Every number is single-run. One seed per arm; no variance or confidence interval is reported."* |
+| `scripts/run_stage1_main.sh:27-37` | Exactly one training invocation per language, no seed loop. |
+| `scripts/run_ablation_point1.sh:118-126` | One run per ablation arm (`Run A`, `Run B`), seed taken implicitly from `configs/dpo_config.yaml`. |
+| `configs/dpo_config.yaml:50` | `seed: 42` is the only seed in the pipeline. |
+| `src/trainer.py:89` | `seed=t.get("seed", 42)` — a single scalar, no `data_seed`, no `full_determinism`. |
+| `evaluation/eval_all_baselines.py:325-329` | Writes one number per cell of `all_baselines_results.json`; no mean/std, no CI. |
+| `scripts/train_vr_dpo.py` | Has **no** `--seed` flag at all; the only seeding is `torch.manual_seed` inside the *data-generation* script. |
+
+Consequence: effects such as ViQuAD EM `0.211 → 0.217` are reported as
+*directional* only, and there is no mechanism to reject a claim whose effect is
+smaller than seed noise.
+
+**Fix**: `evaluation/statistics.py` (mean±std, paired bootstrap, Welch t-test,
+significance gate), `scripts/aggregate_seeds.py`, `scripts/run_multiseed_eval.sh`,
+and `--seed/--data-seed/--full-determinism` plumbing through
+`scripts/train_vr_dpo.py`, `src/trainer.py` and the evaluation entry points.
+
+---
+
+## Flaw 2 — Multilingual collapse (DuReader EM ≈ 0, ViQuAD abstention ≈ chance)
+
+| Location | Evidence |
+|---|---|
+| `evaluation/eval_all_baselines.py:127-129` | `tokenize()` = `re.findall(r'\w+', text.lower())`. For Chinese, a whole run of Han characters is **one** `\w+` token, so `token_f1` and `is_correct` collapse. |
+| `evaluation/eval_all_baselines.py:132-144` | `token_f1` is built on that whitespace tokenizer → Chinese F1 ≈ 0. |
+| `evaluation/eval_all_baselines.py:167-174` | `is_correct_zh` works around it with character n-grams + a `0.3` overlap threshold, but strict EM (needed for the paper) is still computed by `is_correct` on raw substrings → DuReader EM `0.007`. |
+| `evaluation/eval_all_baselines.py:98-111` | `is_correct` is pure substring/whitespace overlap — no Vietnamese diacritic normalisation, no word segmentation. |
+| `src/trainer.py:155-162`, `scripts/train_vr_dpo.py:269-272` | LoRA is hard-coded `r=16, alpha=32`; no config path to scale rank/alpha or to attach per-language adapters. |
+| `src/vr_dpo_trainer.py:578-583` | Loss is a plain weighted mean over the batch; there is **no** language-balanced batching or per-language loss scaling, so high-resource English batches dominate the gradient. |
+| `docs/report.md` §6.1 | *"Refusal Acc thấp trên ViQuAD"*, *"giới hạn tiếng Trung"*. |
+
+**Fix**: `evaluation/multilingual_metrics.py` (language-specific EM/F1:
+character-level + Jieba for `zh`, `underthesea`/`pyvi` word segmentation with
+accent-folded fallback for `vi`), `src/lora_config.py` (config-driven
+`all-linear` / rank-scale / LoRA-MoE per-language adapters),
+`src/lang_balancing.py` (language-balanced sampler + per-language loss scaling).
+
+---
+
+## Flaw 3 — Extraction vs. abstention zero-sum tug-of-war
+
+| Location | Evidence |
+|---|---|
+| `src/vr_dpo_trainer.py:586-587` | `weighted = weighted + policy_nll_loss * self.args.rpo_alpha` — a single static scalar coupling the margin-DPO loss and the NLL anchor. When the two point in opposite directions the sum is a weighted tug-of-war, not a Pareto move. |
+| `src/vr_dpo_trainer.py:28-32` | Docstring itself frames the anchor as "counteracting" the collapse — i.e. an opposing force. |
+| `README.md` §*Scope* | *"Margin weighting lowers every refusal metric … the NLL anchor then more than doubles Ref F1 … at a strict-EM cost. This is a genuine extraction/refusal trade-off, not a free improvement."* |
+| `scripts/run_ablation_point1.sh:10-15` | Only `α_NLL ∈ {0, 1}` is ever tested → no intermediate operating point. |
+| `evaluation/metrics.py` | `balanced_f1` exists but no risk-coverage / AU-RC joint score is wired into the headline evaluation. |
+
+**Fix**: `src/gradient_balancing.py` (PCGrad projection + GradNorm weighting),
+`PCGrad`-aware loss path in `src/vr_dpo_trainer.py`, `scripts/pareto_sweep.py`
+(grid/Bayesian sweep over `γ, α`), and an AU-RC / harmonised macro score in
+`evaluation/metrics.py`.
+
+---
+
+## Flaw 4 — Router overfitting & distribution shift
+
+| Location | Evidence |
+|---|---|
+| `src/moe_router.py:59-77` | `AbstentionRouter`: `dropout=0.1`, **no LayerNorm**, mean-pools only the final hidden layer. |
+| `scripts/train_abstention_router.py:131` | `vecs.append(out.hidden_states[-1]...)` — a single frozen layer; no multi-layer aggregation. |
+| `scripts/train_abstention_router.py:283` | `--wd 0.01` (light L2). |
+| `scripts/train_abstention_router.py:233` | `abstain_acc = (p_abs > 0.5)` — hard-coded `τ = 0.5`. |
+| `src/moe_router.py:81` | `route(..., tau: float = 0.5)` — hard-coded default threshold. |
+| `configs/moe_config.json:10` | `"refusal_threshold": 0.5`. |
+| `README.md` §*Known weak spots* | *"the abstention head overfits (train AUROC 0.799 → validation 0.649, test 0.657)"*; ViQuAD AUROC `0.518`. |
+
+**Fix**: `src/moe_router.py` (LayerNorm + dropout ≥ 0.3 + multi-layer
+aggregation + optional top-2 unfreeze), `evaluation/calibration.py`
+(temperature/Platt scaling + threshold optimisation for FPR@95TPR / expected
+cost), and wiring in `scripts/train_abstention_router.py` / `src/moe_inference.py`
+/ `configs/moe_config.json`.
+
+---
+
+## Flaw 5 — Verifier data leakage (gold-span dependency → pseudo-SFT)
+
+| Location | Evidence |
+|---|---|
+| `src/verifiable_pairs.py:85-86` | `gold_detail = scorer.score(gold_response, evidence); chosen_score = gold_detail["total"]` — the *reward margin* is anchored on the gold answer. |
+| `src/verifiable_pairs.py:122` | `"chosen": gold_response` — `chosen` is always the gold span. |
+| `src/grounded_reward.py:59-73` | `alias_score` returns `1.0` iff the candidate contains a **context-verified surface form of the gold answer** — a lexical match to the reference, not to the passage. |
+| `src/evidence_extractor.py:419` | `"verified_aliases": extract_aliases(answer, context, lang)` — aliases are gold-derived. |
+| `src/reward_verifier.py:18-43` | `verify_candidate` scores `verified_aliases` / `knowledge_facts` objects — both gold-derived. |
+
+Consequence: DPO is rewarded for reproducing the gold string, i.e. it
+degenerates into pseudo-SFT and cannot penalise *unsupported extrapolation* that
+happens to share tokens with the reference.
+
+**Fix**: `src/context_verifier.py` — reference-free, context-grounded
+verification (NLI entailment premise-checking with a deterministic lexical
+fallback, plus a Q²-style consistency score), and a segregated pair-generation
+path so the reward measures **evidential grounding** rather than token overlap.
+
+---
+
+## Files added / changed by this branch
+
+```
+AUDIT.md                              (this document)
+evaluation/statistics.py              NEW  Task 1
+evaluation/multilingual_metrics.py    NEW  Task 2
+evaluation/calibration.py             NEW  Task 4
+src/gradient_balancing.py             NEW  Task 3
+src/context_verifier.py               NEW  Task 5
+src/lora_config.py                    NEW  Task 2
+src/lang_balancing.py                 NEW  Task 2
+scripts/aggregate_seeds.py            NEW  Task 1
+scripts/pareto_sweep.py               NEW  Task 3
+scripts/run_multiseed_eval.sh         NEW  Task 1
+scripts/run_pareto_frontier.sh        NEW  Task 3
+scripts/run_multiseed_eval.slurm      NEW  Task 1
+evaluation/metrics.py                 EDIT Task 3 (AU-RC / harmonised score)
+evaluation/eval_all_baselines.py      EDIT Task 1/2 (seeds, lang metrics)
+src/trainer.py                        EDIT Task 1/2 (seed, LoRA config)
+src/vr_dpo_trainer.py                 EDIT Task 2/3 (lang scaling, PCGrad)
+src/moe_router.py                     EDIT Task 4
+scripts/train_vr_dpo.py               EDIT Task 1/2/3 (flags)
+scripts/train_abstention_router.py    EDIT Task 4
+src/moe_inference.py                  EDIT Task 4 (calibrated τ)
+configs/moe_config.json               EDIT Task 4
+tests/test_statistics.py              NEW
+tests/test_multilingual_metrics.py    NEW
+tests/test_calibration.py             NEW
+tests/test_gradient_balancing.py      NEW
+tests/test_context_verifier.py        NEW
+tests/test_lora_config.py             NEW
+tests/test_lang_balancing.py          NEW
+```
