@@ -1,0 +1,21 @@
+{
+  "_comment": "SYNTHETIC fixture for tests/test_statistical_evaluation.py and for validating the reporting pipeline. These numbers are FABRICATED (hand-chosen to mimic the paper's ViQuAD ablation: margin weighting nudges EM up but not significantly, improves F1/AUROC, and significantly lowers refusal F1). They are NOT experimental results and must never be cited.",
+  "seeds": [42, 1337, 2024, 7, 99],
+  "results": {
+    "vanilla_dpo": {
+      "42":   {"EM": 0.205, "F1": 0.352, "Refusal_F1": 0.270, "AUROC": 0.638},
+      "1337": {"EM": 0.216, "F1": 0.367, "Refusal_F1": 0.258, "AUROC": 0.649},
+      "2024": {"EM": 0.208, "F1": 0.356, "Refusal_F1": 0.266, "AUROC": 0.642},
+      "7":    {"EM": 0.214, "F1": 0.362, "Refusal_F1": 0.262, "AUROC": 0.647},
+      "99":   {"EM": 0.212, "F1": 0.363, "Refusal_F1": 0.264, "AUROC": 0.644}
+    },
+    "proposed": {
+      "42":   {"EM": 0.221, "F1": 0.365, "Refusal_F1": 0.198, "AUROC": 0.652},
+      "1337": {"EM": 0.213, "F1": 0.383, "Refusal_F1": 0.181, "AUROC": 0.666},
+      "2024": {"EM": 0.220, "F1": 0.370, "Refusal_F1": 0.195, "AUROC": 0.658},
+      "7":    {"EM": 0.214, "F1": 0.374, "Refusal_F1": 0.187, "AUROC": 0.661},
+      "99":   {"EM": 0.217, "F1": 0.368, "Refusal_F1": 0.194, "AUROC": 0.654}
+    }
+  }
+}
+

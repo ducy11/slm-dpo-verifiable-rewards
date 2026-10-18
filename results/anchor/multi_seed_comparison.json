@@ -1,0 +1,560 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-10-14T22:48:58+00:00",
+  "provenance": {
+    "input_results_file": "evaluation/results/multiseed/ablation_per_seed.json",
+    "input_sha256": "40085419b73ae3ac5a7e19cf057d43cff0f99f81674cb62235ceee372feb7e36",
+    "synthetic_example": false,
+    "generator": "scripts/statistical_evaluation.py",
+    "declared_seeds": [
+      42,
+      1337,
+      2024
+    ]
+  },
+  "raw_per_seed": {
+    "vanilla_dpo": {
+      "42": {
+        "EM": 0.2114,
+        "Acc": 0.3714,
+        "F1": 0.3601,
+        "Refusal_P": 0.4375,
+        "Refusal_R": 0.1892,
+        "Refusal_F1": 0.2642
+      },
+      "1337": {
+        "EM": 0.2057,
+        "Acc": 0.3657,
+        "F1": 0.3588,
+        "Refusal_P": 0.46,
+        "Refusal_R": 0.2072,
+        "Refusal_F1": 0.2857
+      },
+      "2024": {
+        "EM": 0.2171,
+        "Acc": 0.3714,
+        "F1": 0.3659,
+        "Refusal_P": 0.413,
+        "Refusal_R": 0.1712,
+        "Refusal_F1": 0.242
+      }
+    },
+    "margin_only": {
+      "42": {
+        "EM": 0.2229,
+        "Acc": 0.4,
+        "F1": 0.3844,
+        "Refusal_P": 0.4211,
+        "Refusal_R": 0.1441,
+        "Refusal_F1": 0.2148
+      },
+      "1337": {
+        "EM": 0.2114,
+        "Acc": 0.3886,
+        "F1": 0.3734,
+        "Refusal_P": 0.4286,
+        "Refusal_R": 0.1351,
+        "Refusal_F1": 0.2055
+      },
+      "2024": {
+        "EM": 0.2171,
+        "Acc": 0.3886,
+        "F1": 0.3785,
+        "Refusal_P": 0.3784,
+        "Refusal_R": 0.1261,
+        "Refusal_F1": 0.1892
+      }
+    },
+    "margin_nll": {
+      "42": {
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4516,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4118
+      },
+      "1337": {
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3271,
+        "Refusal_P": 0.4565,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4138
+      },
+      "2024": {
+        "EM": 0.1714,
+        "Acc": 0.36,
+        "F1": 0.3224,
+        "Refusal_P": 0.4526,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4175
+      }
+    }
+  },
+  "proposed": "margin_nll",
+  "baseline": "margin_only",
+  "seeds": [
+    42,
+    1337,
+    2024
+  ],
+  "n_seeds": 3,
+  "alpha": 0.05,
+  "ci_method": "t",
+  "correction": {
+    "correction": "fdr_bh",
+    "backend": "statsmodels:fdr_bh",
+    "n_tests": 4,
+    "alpha": 0.05,
+    "p_two_sided_adjusted": {
+      "EM": 0.25,
+      "Acc": 0.017311,
+      "F1": 0.008512,
+      "Refusal_F1": 0.007488
+    },
+    "p_one_sided_adjusted": {
+      "EM": 1.0,
+      "Acc": 1.0,
+      "F1": 1.0,
+      "Refusal_F1": 0.003744
+    }
+  },
+  "metrics": [
+    "EM",
+    "Acc",
+    "F1",
+    "Refusal_F1"
+  ],
+  "aggregates": {
+    "vanilla_dpo": {
+      "EM": {
+        "mean": 0.2114,
+        "std": 0.0057,
+        "n": 3,
+        "ci_low": 0.19724,
+        "ci_high": 0.22556,
+        "ci_method": "t"
+      },
+      "F1": {
+        "mean": 0.3616,
+        "std": 0.00378,
+        "n": 3,
+        "ci_low": 0.352209,
+        "ci_high": 0.370991,
+        "ci_method": "t"
+      },
+      "Refusal_F1": {
+        "mean": 0.263967,
+        "std": 0.021851,
+        "n": 3,
+        "ci_low": 0.209686,
+        "ci_high": 0.318247,
+        "ci_method": "t"
+      },
+      "Acc": {
+        "mean": 0.3695,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.361325,
+        "ci_high": 0.377675,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.436833,
+        "std": 0.023507,
+        "n": 3,
+        "ci_low": 0.378438,
+        "ci_high": 0.495228,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.1892,
+        "std": 0.018,
+        "n": 3,
+        "ci_low": 0.144486,
+        "ci_high": 0.233914,
+        "ci_method": "t"
+      }
+    },
+    "margin_only": {
+      "EM": {
+        "mean": 0.217133,
+        "std": 0.00575,
+        "n": 3,
+        "ci_low": 0.202849,
+        "ci_high": 0.231417,
+        "ci_method": "t"
+      },
+      "F1": {
+        "mean": 0.378767,
+        "std": 0.005505,
+        "n": 3,
+        "ci_low": 0.365092,
+        "ci_high": 0.392441,
+        "ci_method": "t"
+      },
+      "Refusal_F1": {
+        "mean": 0.203167,
+        "std": 0.012959,
+        "n": 3,
+        "ci_low": 0.170976,
+        "ci_high": 0.235357,
+        "ci_method": "t"
+      },
+      "Acc": {
+        "mean": 0.3924,
+        "std": 0.006582,
+        "n": 3,
+        "ci_low": 0.37605,
+        "ci_high": 0.40875,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.409367,
+        "std": 0.027079,
+        "n": 3,
+        "ci_low": 0.342099,
+        "ci_high": 0.476634,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.1351,
+        "std": 0.009,
+        "n": 3,
+        "ci_low": 0.112743,
+        "ci_high": 0.157457,
+        "ci_method": "t"
+      }
+    },
+    "margin_nll": {
+      "EM": {
+        "mean": 0.1752,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.167025,
+        "ci_high": 0.183375,
+        "ci_method": "t"
+      },
+      "F1": {
+        "mean": 0.325533,
+        "std": 0.002714,
+        "n": 3,
+        "ci_low": 0.318793,
+        "ci_high": 0.332274,
+        "ci_method": "t"
+      },
+      "Refusal_F1": {
+        "mean": 0.414367,
+        "std": 0.002892,
+        "n": 3,
+        "ci_low": 0.407183,
+        "ci_high": 0.421551,
+        "ci_method": "t"
+      },
+      "Acc": {
+        "mean": 0.3638,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.355625,
+        "ci_high": 0.371975,
+        "ci_method": "t"
+      },
+      "Refusal_P": {
+        "mean": 0.453567,
+        "std": 0.002589,
+        "n": 3,
+        "ci_low": 0.447135,
+        "ci_high": 0.459998,
+        "ci_method": "t"
+      },
+      "Refusal_R": {
+        "mean": 0.3814,
+        "std": 0.005196,
+        "n": 3,
+        "ci_low": 0.368492,
+        "ci_high": 0.394308,
+        "ci_method": "t"
+      }
+    }
+  },
+  "comparisons": {
+    "EM": {
+      "delta": -0.041933,
+      "n": 3,
+      "treatment": {
+        "mean": 0.1752,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.167025,
+        "ci_high": 0.183375,
+        "ci_method": "t"
+      },
+      "baseline": {
+        "mean": 0.217133,
+        "std": 0.00575,
+        "n": 3,
+        "ci_low": 0.202849,
+        "ci_high": 0.231417,
+        "ci_method": "t"
+      },
+      "sigma_seed": 0.00575,
+      "normality": {
+        "statistic": 0.756521,
+        "p_value": 0.014445,
+        "normal": false,
+        "low_power": true,
+        "n": 3,
+        "note": "Shapiro-Wilk (low power at N<=5)"
+      },
+      "primary_test": "wilcoxon",
+      "secondary_test": "paired_t",
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.25,
+      "p_one_sided": 1.0,
+      "paired_t": {
+        "delta": -0.041933,
+        "t": -10.986585,
+        "df": 2.0,
+        "p_two_sided": 0.008183,
+        "p_one_sided": 0.995908,
+        "n": 3
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "p_two_sided": 0.25,
+        "p_one_sided": 1.0,
+        "n": 3
+      },
+      "cohens_d_paired": -6.343108,
+      "cohens_d_pooled": -8.951073,
+      "significant_05": false,
+      "significant_01": false,
+      "marker": "",
+      "marker_two_sided": "",
+      "marker_raw": "",
+      "marker_two_sided_raw": "",
+      "meets_direction": false,
+      "meets_p": false,
+      "meets_noise": true,
+      "substantiated": false,
+      "reason": "treatment not better",
+      "p_two_sided_adjusted": 0.25,
+      "p_one_sided_adjusted": 1.0,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": false,
+      "significant_01_adjusted": false
+    },
+    "Acc": {
+      "delta": -0.0286,
+      "n": 3,
+      "treatment": {
+        "mean": 0.3638,
+        "std": 0.003291,
+        "n": 3,
+        "ci_low": 0.355625,
+        "ci_high": 0.371975,
+        "ci_method": "t"
+      },
+      "baseline": {
+        "mean": 0.3924,
+        "std": 0.006582,
+        "n": 3,
+        "ci_low": 0.37605,
+        "ci_high": 0.40875,
+        "ci_method": "t"
+      },
+      "sigma_seed": 0.006582,
+      "normality": {
+        "statistic": 1.0,
+        "p_value": 1.0,
+        "normal": true,
+        "low_power": true,
+        "n": 3,
+        "note": "Shapiro-Wilk (low power at N<=5)"
+      },
+      "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.012983,
+      "p_one_sided": 0.993509,
+      "paired_t": {
+        "delta": -0.0286,
+        "t": -8.690641,
+        "df": 2.0,
+        "p_two_sided": 0.012983,
+        "p_one_sided": 0.993509,
+        "n": 3
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "p_two_sided": 0.25,
+        "p_one_sided": 1.0,
+        "n": 3
+      },
+      "cohens_d_paired": -5.017544,
+      "cohens_d_pooled": -5.496444,
+      "significant_05": true,
+      "significant_01": false,
+      "marker": "",
+      "marker_two_sided": "*",
+      "marker_raw": "",
+      "marker_two_sided_raw": "*",
+      "meets_direction": false,
+      "meets_p": false,
+      "meets_noise": true,
+      "substantiated": false,
+      "reason": "treatment not better",
+      "p_two_sided_adjusted": 0.017311,
+      "p_one_sided_adjusted": 1.0,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": false
+    },
+    "F1": {
+      "delta": -0.053233,
+      "n": 3,
+      "treatment": {
+        "mean": 0.325533,
+        "std": 0.002714,
+        "n": 3,
+        "ci_low": 0.318793,
+        "ci_high": 0.332274,
+        "ci_method": "t"
+      },
+      "baseline": {
+        "mean": 0.378767,
+        "std": 0.005505,
+        "n": 3,
+        "ci_low": 0.365092,
+        "ci_high": 0.392441,
+        "ci_method": "t"
+      },
+      "sigma_seed": 0.005505,
+      "normality": {
+        "statistic": 0.83074,
+        "p_value": 0.190213,
+        "normal": true,
+        "low_power": true,
+        "n": 3,
+        "note": "Shapiro-Wilk (low power at N<=5)"
+      },
+      "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.004256,
+      "p_one_sided": 0.997872,
+      "paired_t": {
+        "delta": -0.053233,
+        "t": -15.279673,
+        "df": 2.0,
+        "p_two_sided": 0.004256,
+        "p_one_sided": 0.997872,
+        "n": 3
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "p_two_sided": 0.25,
+        "p_one_sided": 1.0,
+        "n": 3
+      },
+      "cohens_d_paired": -8.821724,
+      "cohens_d_pooled": -12.266483,
+      "significant_05": true,
+      "significant_01": true,
+      "marker": "",
+      "marker_two_sided": "**",
+      "marker_raw": "",
+      "marker_two_sided_raw": "**",
+      "meets_direction": false,
+      "meets_p": false,
+      "meets_noise": true,
+      "substantiated": false,
+      "reason": "treatment not better",
+      "p_two_sided_adjusted": 0.008512,
+      "p_one_sided_adjusted": 1.0,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": true
+    },
+    "Refusal_F1": {
+      "delta": 0.2112,
+      "n": 3,
+      "treatment": {
+        "mean": 0.414367,
+        "std": 0.002892,
+        "n": 3,
+        "ci_low": 0.407183,
+        "ci_high": 0.421551,
+        "ci_method": "t"
+      },
+      "baseline": {
+        "mean": 0.203167,
+        "std": 0.012959,
+        "n": 3,
+        "ci_low": 0.170976,
+        "ci_high": 0.235357,
+        "ci_method": "t"
+      },
+      "sigma_seed": 0.012959,
+      "normality": {
+        "statistic": 0.974894,
+        "p_value": 0.696102,
+        "normal": true,
+        "low_power": true,
+        "n": 3,
+        "note": "Shapiro-Wilk (low power at N<=5)"
+      },
+      "primary_test": "paired_t",
+      "secondary_test": "wilcoxon",
+      "power_note": "N=3 seeds: Shapiro-Wilk has low power at this sample size; both the paired t-test and the Wilcoxon signed-rank test are reported side by side so the conclusion does not hinge on the normality screen.",
+      "p_two_sided": 0.001872,
+      "p_one_sided": 0.000936,
+      "paired_t": {
+        "delta": 0.2112,
+        "t": 23.079096,
+        "df": 2.0,
+        "p_two_sided": 0.001872,
+        "p_one_sided": 0.000936,
+        "n": 3
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "p_two_sided": 0.25,
+        "p_one_sided": 0.125,
+        "n": 3
+      },
+      "cohens_d_paired": 13.324722,
+      "cohens_d_pooled": 22.495683,
+      "significant_05": true,
+      "significant_01": true,
+      "marker": "**",
+      "marker_two_sided": "**",
+      "marker_raw": "**",
+      "marker_two_sided_raw": "**",
+      "meets_direction": true,
+      "meets_p": true,
+      "meets_noise": true,
+      "substantiated": true,
+      "reason": "ok",
+      "p_two_sided_adjusted": 0.007488,
+      "p_one_sided_adjusted": 0.003744,
+      "correction": "fdr_bh",
+      "n_tests": 4,
+      "significant_05_adjusted": true,
+      "significant_01_adjusted": true
+    }
+  },
+  "claim": "NLL anchoring buys refusal F1 at an extraction cost",
+  "claim_verdict": "trade-off",
+  "substantiated_metrics": [
+    "Refusal_F1"
+  ],
+  "contradicted_metrics": [
+    "Acc",
+    "F1"
+  ]
+}

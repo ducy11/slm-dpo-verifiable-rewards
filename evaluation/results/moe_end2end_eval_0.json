@@ -1,0 +1,97 @@
+{
+  "n": 1135,
+  "tau": 0.5,
+  "abstention_mode": "template",
+  "config": "configs/moe_config.json",
+  "router_path": "outputs/dpo_lora_moe_qwen2_5_0_5b/router/abstention_router.pt",
+  "abstain_auroc": 0.656582,
+  "abstain_precision": 0.56262,
+  "abstain_recall": 0.577075,
+  "abstain_f1": 0.569756,
+  "brier": 0.232508,
+  "ece": 0.070688,
+  "language_accuracy": 1.0,
+  "branch_accuracy": 0.611454,
+  "confusion_matrix": [
+    [
+      151,
+      0,
+      0,
+      24
+    ],
+    [
+      0,
+      188,
+      0,
+      124
+    ],
+    [
+      0,
+      0,
+      63,
+      79
+    ],
+    [
+      98,
+      76,
+      40,
+      292
+    ]
+  ],
+  "per_split": [
+    {
+      "split": "ViQuAD",
+      "lang": "vi",
+      "n": 286,
+      "language_accuracy": 1.0,
+      "abstain_rate_at_tau": 0.129371,
+      "abstain_auroc": 0.517889,
+      "abstain_precision": 0.351351,
+      "abstain_recall": 0.117117,
+      "abstain_f1": 0.175676,
+      "brier": 0.241622,
+      "ece": 0.080694,
+      "branch_accuracy": 0.573427,
+      "extraction_acc": 0.24,
+      "refusal_acc": 0.558559,
+      "n_answerable": 175,
+      "n_impossible": 111
+    },
+    {
+      "split": "SQuAD",
+      "lang": "en",
+      "n": 500,
+      "language_accuracy": 1.0,
+      "abstain_rate_at_tau": 0.472,
+      "abstain_auroc": 0.638537,
+      "abstain_precision": 0.474576,
+      "abstain_recall": 0.595745,
+      "abstain_f1": 0.528302,
+      "brier": 0.236103,
+      "ece": 0.121509,
+      "branch_accuracy": 0.6,
+      "extraction_acc": 0.307692,
+      "refusal_acc": 0.856383,
+      "n_answerable": 312,
+      "n_impossible": 188
+    },
+    {
+      "split": "DuReader",
+      "lang": "zh",
+      "n": 349,
+      "language_accuracy": 1.0,
+      "abstain_rate_at_tau": 0.704871,
+      "abstain_auroc": 0.684493,
+      "abstain_precision": 0.678862,
+      "abstain_recall": 0.806763,
+      "abstain_f1": 0.737307,
+      "brier": 0.219889,
+      "ece": 0.059806,
+      "branch_accuracy": 0.659026,
+      "extraction_acc": 0.007042,
+      "refusal_acc": 0.961353,
+      "n_answerable": 142,
+      "n_impossible": 207
+    }
+  ]
+}

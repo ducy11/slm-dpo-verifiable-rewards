@@ -363,17 +363,84 @@ pipeline.
 #     with language-specific EM/F1, then prints the aggregation table.
 bash scripts/run_multiseed_eval.sh                       # default 5 seeds
 SEEDS="42 1337" LANGS="vi" bash scripts/run_multiseed_eval.sh
+DETERMINISTIC=1 bash scripts/run_multiseed_eval.sh       # cuDNN determinism (~10-30% slower)
+DETERMINISTIC=1 ALLOW_NON_DETERMINISTIC_FALLBACK=1 \
+    bash scripts/run_multiseed_eval.sh                   # warn + fall back, never abort
+CORRECTION=bonferroni bash scripts/run_multiseed_eval.sh # conservative FWER (default fdr_bh)
 #  -> evaluation/results/multiseed/results.json
 #  -> evaluation/results/multiseed/aggregation.{json,md,tex}
+#  -> results/multi_seed_comparison.json  (SciPy stats artefact, step 5 above)
+#  -> results/multi_seed_report.md
 # SLURM array (one seed per task) + dependent aggregation job:
 mkdir -p logs && JID=$(sbatch --parsable scripts/run_multiseed_eval.slurm)
 sbatch --dependency=afterok:$JID scripts/run_multiseed_eval.slurm aggregate
+
+# --- Multi-seed replication of Table 1 (the ViQuAD ablation, 3 arms x N seeds).
+#     Same protocol as scripts/run_ablation_point1.sh, repeated per seed; the
+#     metric code is imported from evaluation.eval_ablation_point1 so rows stay
+#     comparable with the single-run table.
+bash scripts/run_multiseed_ablation.sh                   # 3 seeds x 3 arms
+SEEDS="42 1337 2024 7 99" bash scripts/run_multiseed_ablation.sh
+ARMS="vanilla_dpo margin_only" bash scripts/run_multiseed_ablation.sh
+#  -> checkpoints/multiseed/<arm>_s<seed>/final
+python -m scripts.multiseed_ablation_eval                # per-seed metrics (ViQuAD)
+#  -> evaluation/results/multiseed/ablation_per_seed.json (+ _detail.json)
+python -m scripts.statistical_evaluation \
+    --results evaluation/results/multiseed/ablation_per_seed.json \
+    --proposed margin_only --baseline vanilla_dpo \
+    --metrics EM Acc F1 Refusal_F1 --correction fdr_bh --out-dir results
+#  -> results/multi_seed_report.md, results/multi_seed_comparison.json
+
+# --- Same protocol for Chinese, scored with the language-aware tokenizer.
+#     The whitespace scorer of the original harness collapses a run of Han
+#     characters into one token, which is why DuReader F1 sat at ~0.06; the
+#     multilingual backend is a measurement instead of a tokenizer artefact.
+LANG=zh CKPT_ROOT=checkpoints/multiseed_zh SEEDS="42" \
+    bash scripts/run_multiseed_ablation.sh
+python -m scripts.multiseed_ablation_eval \
+    --adapter-root checkpoints/multiseed_zh --datasets DuReader \
+    --metric-backend multilingual \
+    --output evaluation/results/multiseed_zh/ablation_per_seed.json
+
+# --- Tokenizer fertility (CPU only): tokens per character/word of the gold
+#     answers, i.e. the tokenizer-imposed ceiling on span metrics.
+python -m evaluation.tokenizer_fertility
+#  -> results/tokenizer_fertility.json
+
+# --- Statistical layer alone (SciPy): paired t-test AND Wilcoxon reported side
+#     by side, Student-t & bootstrap 95% CIs, Cohen's d, raw + FDR/Bonferroni
+#     adjusted p-values, and a markdown report stating whether
+#     "margin weighting > vanilla DPO" holds.
+python -m scripts.statistical_evaluation \
+    --results evaluation/results/multiseed/results.json \
+    --proposed proposed --baseline vanilla_dpo \
+    --correction fdr_bh --out-dir results
 
 # --- Pareto sweep over (margin strength gamma, NLL-anchor alpha)
 bash scripts/run_pareto_frontier.sh                      # trains + evaluates the grid
 RESULTS=evaluation/results/pareto/points.json \
   bash scripts/run_pareto_frontier.sh --offline           # frontier from cached metrics
 #  -> evaluation/results/pareto/pareto.{json,md}
+
+# --- Same sweep, spread over the ablation evaluator so every grid point is
+#     scored with the same metric code as Table 1. The ablation arms already
+#     trained are the (gamma 1, alpha 0) and (gamma 1, alpha 1) points and are
+#     NOT retrained: `power` with gamma = 1 reproduces `linear`, and uniform
+#     weights are `margin-mode none`.
+POINTS="g0_a1:0:1 g1_a0.25:1:0.25 g1_a0.5:1:0.5 g2_a1:2:1" \
+    bash scripts/run_pareto_points.sh
+python -m scripts.multiseed_ablation_eval \
+    --adapter-root checkpoints/pareto --arms g0_a1 g1_a0.25 g1_a0.5 g2_a1 \
+    --datasets ViQuAD --metric-backend legacy \
+    --output evaluation/results/pareto/points_per_seed.json
+python -m scripts.pareto_points \
+    --inputs evaluation/results/multiseed/ablation_per_seed.json \
+             evaluation/results/pareto/points_per_seed.json \
+    --output evaluation/results/pareto/points.json
+#  -> .../points.json (flat, for pareto_sweep) and .../points_full.json (mean±std)
+python -m scripts.pareto_sweep --gammas 0 1 2 --alphas 0 0.25 0.5 1 \
+    --results evaluation/results/pareto/points.json \
+    --out-dir evaluation/results/pareto
 
 # --- Reference-free pair generation (removes the gold-span reward leak)
 python -m scripts.generate_verifiable_candidates --lang vi --reward-mode context
@@ -384,20 +451,50 @@ python -m scripts.train_vr_dpo --config configs/dpo_config.yaml --lang vi \
     --grad-balancer gradnorm --lora-preset large --seed 42 --data-seed 42
 ```
 
+The statistical report now reports **both** the paired Student's *t*-test and the
+Wilcoxon signed-rank test side by side (the primary test is chosen by a
+Shapiro-Wilk screen, but at `N <= 5` the screen has little power so the secondary
+test is always shown), and corrects for **multiple testing** across the metrics
+with `statsmodels.stats.multitest.multipletests` (FDR/Benjamini-Hochberg by
+default, `CORRECTION=bonferroni` for FWER; native SciPy-compatible fallback).
+Its tables carry raw *and* adjusted p-values, and the `*`/`**` markers reflect
+the adjusted thresholds.
+
+Determinism is **warn-only**: `DETERMINISTIC=1` enables deterministic
+cuDNN/PyTorch kernels (a ~10-30 % GPU overhead advisory is logged), and
+`ALLOW_NON_DETERMINISTIC_FALLBACK=1` (or `--warn-deterministic`) lets operations
+with no deterministic kernel fall back — PyTorch names each op it warns about
+instead of raising, so a long run cannot die mid-epoch.
+
 New modules: `evaluation/statistics.py`, `evaluation/multilingual_metrics.py`,
 `evaluation/calibration.py`, `src/gradient_balancing.py`, `src/context_verifier.py`,
-`src/lora_config.py`, `src/lang_balancing.py`.
+`src/lora_config.py`, `src/lang_balancing.py`, `scripts/statistical_evaluation.py`
+(SciPy paired tests + `results/multi_seed_report.md`), `scripts/multiseed_eval.py`
+and `scripts/multiseed_ablation_eval.py` (per-seed metrics; the latter reuses the
+Point-1 ablation's own metric code) plus the drivers
+`scripts/run_multiseed_eval.sh` / `scripts/run_multiseed_ablation.sh`.
 
 ### Artefact → table map
 
 | Paper artefact | Command | Committed file |
 |---|---|---|
 | Table 1 — ViQuAD preference-optimization ablation | `evaluation.eval_ablation_point1` | `evaluation/results/ablation_point1_results.json` |
+| Table 1 (multi-seed) — Mean ± Std + significance | `scripts.run_multiseed_ablation` + `scripts.multiseed_ablation_eval` | `evaluation/results/multiseed/ablation_per_seed.json`, `results/multi_seed_report.md` |
+| Section 4.3 — Pareto surface + operating point | `scripts.pareto_points` + `scripts.pareto_sweep` | `evaluation/results/pareto/points_seed42.json`, `pareto.{json,md}` |
+| Section 4.4 — grounding vs memorisation probe | `scripts.faithfulness_probe` | `evaluation/results/faithfulness/vi_{base,vanilla_s42,margin_nll_s42}.json` |
+| Section 4.4 — gold-span vs reference-free verifier | `scripts.verifier_leakage_audit` | `results/verifier_leakage.json` |
+| Section 4.5 — per-language abstention calibration | `scripts.train_abstention_router`, `scripts.per_language_calibration` | `outputs/dpo_lora_moe_qwen2_5_0_5b/router/router_report.json`, `results/per_language_calibration.json` |
+| Section 4.5 — abstention-head seed study (5 seeds) | `scripts.router_seed_study` | `results/router_seed_study.json` |
+| Section 4.5 — confusion matrix at a stated operating point | `scripts.confusion_at_operating_point` | `results/confusion_at_operating_point.json` |
+| Pooling batch-invariance measurement | `scripts.hidden_pooling_check` | (prints; see `AUDIT.md`, Flaw 4b) |
+| Section 4.5 — tokenizer fertility + Chinese re-score | `evaluation.tokenizer_fertility`, `scripts.multiseed_ablation_eval --metric-backend multilingual` | `results/tokenizer_fertility.json`, `evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json` |
+| Section 4.6 — ROUGE-L (token + character granularity) | `scripts.rouge_l_ablation` | `results/rouge_l_ablation.json`, `evaluation/results/responses/*.json` |
 | Table 2 — grounded verifier (AUROC / P-R-F1 / latency) | `evaluation.benchmark_verifier` | `evaluation/results/verifier_benchmark_results.json` |
 | Table 3 — routing confusion matrix + calibration | `evaluation.eval_moe_pipeline` | `evaluation/results/moe_end2end_eval.json`, `confusion_matrix_router.csv` |
 | Coverage/risk at τ ∈ {0.3, 0.5, 0.85} | `evaluation.router_tau_sweep` | `evaluation/results/router_tau_sweep_test.json` |
 | Deployment cost (peak VRAM, parameters) | `evaluation.measure_inference_memory` | `evaluation/results/inference_memory.json` |
 | Multilingual baseline grid | `evaluation.eval_all_baselines` | `evaluation/results/all_baselines/all_baselines_results.json` |
+| Multi-seed significance (SciPy) | `scripts.statistical_evaluation` | `results/multi_seed_comparison.json`, `results/multi_seed_report.md` |
 
 ### Unit tests
 
@@ -415,24 +512,47 @@ margin-weighting / NLL-anchor loss path, the router heads and the Stage-1 artifa
 These are the caveats the paper itself states; they are repeated here so a reader of the
 artefact is not misled by a single headline number.
 
-* **Every number is single-run.** One seed per arm; no variance or confidence interval is
-  reported. The margin-weighting effect (e.g. ViQuAD EM 0.211 → 0.217) is stated as
-  *directional*, not significant.
-  → **Addressed by the `fix/multilingual-dpo-robustness` branch**: see
-  [`AUDIT.md`](AUDIT.md) and Step 5. `scripts/run_multiseed_eval.sh` +
-  `evaluation/statistics.py` now report mean ± std with a paired bootstrap /
-  Welch significance gate (`|Δ| ≥ σ_seed` **and** `p < 0.05`). The numbers below
-  are the *baseline* single-run results and are left unchanged.
+* **The ViQuAD ablation is multi-seed; the rest of the paper is still single-run.** Table 1 is
+  reported as mean ± std over three independent seeds (42, 1337, 2024), with a paired
+  Student's *t*-test and a Wilcoxon signed-rank test side by side, Benjamini–Hochberg
+  correction across the four metrics and α = 0.05. The replication **refutes** the original
+  one-point EM claim: EM 0.211 ± 0.006 → 0.217 ± 0.006 (Δ = +0.006, q₁ = 0.151) is inside
+  seed noise, while the lenient-Accuracy and token-F1 gains (Δ = +0.023 and +0.017,
+  q < 0.05) and the refusal-F1 regression (Δ = −0.061) do hold. The verifier, router and
+  end-to-end numbers remain single-seed and are labelled as such in the paper.
+  → Artefacts: `evaluation/results/multiseed/ablation_per_seed.json`,
+  [`results/multi_seed_report.md`](results/multi_seed_report.md) (margin weighting) and
+  [`results/anchor/multi_seed_report.md`](results/anchor/multi_seed_report.md) (NLL anchor);
+  reproduce with `bash scripts/run_multiseed_ablation.sh` then
+  `bash scripts/run_multiseed_ablation_stats.sh`. See
+  [`AUDIT.md`](AUDIT.md) (Flaw 1) for the mapping from the flaw to these artefacts.
 * **The two mechanisms move in opposite directions.** Margin weighting *lowers* every
-  refusal metric on ViQuAD relative to vanilla DPO (Ref F1 0.264 → 0.191); the NLL anchor
-  then more than doubles Ref F1 (0.191 → 0.441) at a strict-EM cost (0.217 → 0.177). This is
+  refusal metric on ViQuAD relative to vanilla DPO (Ref F1 0.264 ± 0.022 → 0.203 ± 0.013);
+  the NLL anchor then more than doubles Ref F1 (0.203 ± 0.013 → 0.414 ± 0.003) at a strict-EM
+  cost (0.217 ± 0.006 → 0.175 ± 0.003). This is
   a genuine extraction/refusal trade-off, not a free improvement.
 * **Only `α_NLL ∈ {0, 1}` was tested**, so no intermediate operating point is known, and
   because no arm pairs the anchor with unweighted DPO the anchor's effect is identified only
   *conditionally on margin weighting*.
 * **Known weak spots.** Vietnamese abstention is close to chance (per-split AUROC 0.518);
-  Chinese span extraction is near zero (0.007) though refusal is strong (0.961); the
-  abstention head overfits (train AUROC 0.799 → validation 0.649, test 0.657).
+  Chinese span extraction is near zero (EM 0.000, F1 0.06) though refusal is strong (0.961);
+  the abstention head overfits (train AUROC 0.799 → validation 0.649, test 0.657).
+  → **Root cause quantified**: the 151,936-token vocabulary is English-dominated, so a
+  Chinese gold answer costs 25.07 tokens (vs 5.09 for English) and none is a single token —
+  see `results/tokenizer_fertility.json`, `python -m evaluation.tokenizer_fertility`, and
+  Section 4.5 of the paper. **Partly a scoring artefact**: on all three trained zh arms
+  (`evaluation/results/multiseed_zh/ablation_per_seed{,_legacy}.json`) the whitespace scorer
+  reports EM = 0 everywhere, while a character-level scorer recovers EM 0.007–0.014 and F1
+  0.048–0.064 (vs 0.041–0.057). Refusal metrics are identical either way, and both scorers
+  agree the magnitude is negligible — the *claim* holds, the old "EM = 0" wording did not.
+* **The reported threshold is fitted per language.** The router stores a
+  validation-calibrated threshold, but it is one global FPR-at-95%-TPR value; at
+  the hardcoded τ = 0.5 the Vietnamese refusal F1 on the test split is exactly
+  zero, and per-language thresholds (τ* = 0.38 vi / 0.31 en / 0.45 zh) lift it to
+  0.57. See `results/per_language_calibration.json` and Section 4.5.
+* **The router is regularised but still shifted.** Dropout 0.3, LayerNorm, L2
+  decay and three-layer hidden-state aggregation halve the train/held-out AUROC
+  gap (0.150 → 0.086) without closing it.
 * **The verifier cannot always separate candidates:** 14.7 % of test pairs have a
   non-positive reward margin (mean margin 0.688). Such pairs were filtered before weighting,
   so the rectified weighting never fires on them.

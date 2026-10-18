@@ -329,6 +329,50 @@ def extractive_metrics(
     }
 
 
+def extractive_metrics_multilingual(
+    rows: Sequence[Dict[str, Any]], responses: Sequence[str], lang: str,
+) -> Dict[str, Optional[float]]:
+    """EM / F1 with the **language-aware** tokenizer instead of whitespace.
+
+    ``extractive_metrics`` above scores with ``is_correct`` / ``token_f1``, whose
+    ``\\w+`` tokenizer collapses a run of Han characters into one token -- the
+    reason Chinese F1 sits at ~0.06. This variant delegates to
+    ``evaluation.multilingual_metrics`` (Jieba/per-character for ``zh``, word
+    segmentation with accent folding for ``vi``) so the Chinese extraction
+    figures are a measurement rather than a tokenizer artefact.
+
+    ``extractive_acc`` is kept from the legacy criterion on purpose: it is the
+    lenient overlap series the paper's other tables use, and mixing the two
+    would break comparability. ``extractive_rouge_l`` is the LCS-based F-measure
+    over the same tokens, added because strict EM under-reports span recovery for
+    a scriptio continua language.
+    """
+    from evaluation.multilingual_metrics import evaluate_predictions
+
+    if not rows:
+        return {"extractive_em": None, "extractive_acc": None,
+                "extractive_f1": None, "extractive_rouge_l": None,
+                "extractive_rouge_l_char": None}
+    correct_fn = is_correct_zh if lang == "zh" else is_correct
+    lenient = sum(
+        int(correct_fn(response, str(row.get("chosen", ""))))
+        for row, response in zip(rows, responses)
+    )
+    scored = evaluate_predictions(
+        [str(r) for r in responses],
+        [[str(row.get("chosen", ""))] for row in rows],
+        lang=lang,
+    )
+    return {
+        "extractive_em": scored["EM"],
+        "extractive_acc": round(lenient / len(rows), 4),
+        "extractive_f1": scored["F1"],
+        "extractive_rouge_l": scored["ROUGE_L"],
+        "extractive_rouge_l_char": scored["ROUGE_L_char"],
+        "extractive_tokenizer": scored["tokenizer"],
+    }
+
+
 def refusal_confusion(
     rows: Sequence[Dict[str, Any]], responses: Sequence[str],
     refusal_texts: Sequence[str],
@@ -367,8 +411,14 @@ def evaluate_arm(
     model, tokenizer, rows: Sequence[Dict[str, Any]], lang: str,
     refusal_texts: Sequence[str], scorer: GroundedRewardScorer,
     max_samples: Optional[int], is_chinese: bool, desc: str,
+    metric_backend: str = "legacy",
 ) -> Dict[str, Any]:
-    """Extractive + refusal metrics for one arm on one split."""
+    """Extractive + refusal metrics for one arm on one split.
+
+    ``metric_backend`` selects the extraction scorer: ``"legacy"`` (whitespace /
+    keyword overlap, the series every existing table uses) or
+    ``"multilingual"`` (language-aware tokenizer, required for Chinese).
+    """
     answerable = [r for r in rows if not r.get("is_impossible")]
     impossible = [r for r in rows if r.get("is_impossible")]
     if max_samples:
@@ -384,9 +434,14 @@ def evaluate_arm(
 
     result: Dict[str, Any] = {
         "n_answerable": len(answerable), "n_impossible": len(impossible),
+        "metric_backend": metric_backend,
     }
-    result.update(extractive_metrics(
-        answerable, responses[:len(answerable)], is_chinese))
+    if metric_backend == "multilingual":
+        result.update(extractive_metrics_multilingual(
+            answerable, responses[:len(answerable)], lang))
+    else:
+        result.update(extractive_metrics(
+            answerable, responses[:len(answerable)], is_chinese))
     result.update(refusal_confusion(ordered, responses, refusal_texts))
     result.update(score_with_verifier(ordered, responses, scorer, lang))
     return result

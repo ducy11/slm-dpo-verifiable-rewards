@@ -29,6 +29,11 @@ Accent folding (``đ``→``d``, removal of combining marks) is applied for the
 original text. ``tokenizer_backend`` records which backend was used, so a paper
 table can state it instead of silently depending on what happens to be installed.
 
+:func:`rouge_l_score` adds the LCS-based ROUGE-L F-measure on top of the same
+tokens, so a reviewer asking for ROUGE-L (the standard soft metric for a
+scriptio continua language) gets a number computed with the language-aware
+tokenizer rather than a whitespace split that would reproduce the artefact.
+
 All functions are pure and framework-free (``tests/test_multilingual_metrics.py``).
 """
 from __future__ import annotations
@@ -47,6 +52,9 @@ __all__ = [
     "f1_score",
     "max_em",
     "max_f1",
+    "lcs_length",
+    "rouge_l_score",
+    "max_rouge_l",
     "evaluate_predictions",
 ]
 
@@ -217,6 +225,18 @@ def _em_key(text: str, lang: str) -> str:
     return key
 
 
+def _char_units(text: str, lang: str) -> List[str]:
+    """Accent-folded, whitespace-free characters -- the ROUGE-L ``"char"`` units.
+
+    Whitespace is dropped rather than kept as a unit so that a model's or a
+    segmenter's spacing choice cannot move the score; for Chinese there are no
+    spaces to begin with, and for Vietnamese and English the comparison then
+    isolates content characters from layout.
+    """
+    folded = fold_accents(normalize_answer(text))
+    return [ch for ch in folded if not ch.isspace()]
+
+
 def em_score(prediction: str, gold: str, lang: str = "en") -> float:
     """1.0 if the normalised prediction equals the normalised gold, else 0.0."""
     gold_key = _em_key(gold, lang)
@@ -252,6 +272,85 @@ def max_f1(prediction: str, golds: Sequence[str], lang: str = "en") -> float:
     return max((f1_score(prediction, g, lang) for g in golds), default=0.0)
 
 
+# ---------------------------------------------------------------------------
+# ROUGE-L (LCS-based, Lin 2004)
+# ---------------------------------------------------------------------------
+def lcs_length(a: Sequence[str], b: Sequence[str]) -> int:
+    """Length of the longest common subsequence of two token sequences.
+
+    Iterative dynamic programming with a rolling row, so memory is O(|b|)
+    rather than O(|a| * |b|) -- the answers here are short, but the function is
+    also used on whole responses.
+    """
+    if not a or not b:
+        return 0
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b, start=1):
+            cur[j] = prev[j - 1] + 1 if x == y else max(prev[j], cur[j - 1])
+        prev = cur
+    return prev[-1]
+
+
+def rouge_l_score(
+    prediction: str, gold: str, lang: str = "en", beta: float = 1.0,
+    granularity: str = "token",
+) -> float:
+    """ROUGE-L F-measure over the units of ``granularity`` (Lin 2004).
+
+    ROUGE-L scores the longest common subsequence of prediction and gold, so it
+    rewards partial span recovery that exact match and (to a lesser extent)
+    token F1 both discard. That is the metric a reviewer asks for when strict
+    EM is near zero for a scriptio continua language, and it is the reason it is
+    implemented here with the same tokenizer as :func:`f1_score` rather than
+    with a whitespace split: on Chinese a whitespace split would compare whole
+    Han runs and reproduce the very artefact ROUGE-L is meant to diagnose.
+
+    ``granularity`` selects the comparison units:
+
+    ``"token"``
+        the language-aware tokens of :func:`tokenize` (jieba for ``zh``, word
+        segmentation for ``vi``). This is the variant comparable with
+        :func:`f1_score`.
+    ``"char"``
+        accent-folded, whitespace-free characters. This is the standard
+        granularity for Chinese, where a word segmenter applied to a *wrong*
+        span can differ from the gold segmentation for reasons that have nothing
+        to do with the span, so character units isolate span recovery.
+
+    ``beta = 1.0`` is the balanced F-measure; ``beta`` weights recall, so
+    ``beta > 1`` is the recall-oriented variant used in summarisation.
+    """
+    if granularity not in ("token", "char"):
+        raise ValueError(f"granularity must be 'token' or 'char', got {granularity!r}")
+    if granularity == "char":
+        pred_units = _char_units(prediction, lang)
+        gold_units = _char_units(gold, lang)
+    else:
+        pred_units = tokenize(prediction, lang)
+        gold_units = tokenize(gold, lang)
+    if not pred_units or not gold_units:
+        return 0.0
+    lcs = lcs_length(pred_units, gold_units)
+    if lcs == 0:
+        return 0.0
+    precision = lcs / len(pred_units)
+    recall = lcs / len(gold_units)
+    b2 = float(beta) ** 2
+    denom = recall + b2 * precision
+    if denom <= 0.0:
+        return 0.0
+    return (1.0 + b2) * precision * recall / denom
+
+
+def max_rouge_l(prediction: str, golds: Sequence[str], lang: str = "en",
+                beta: float = 1.0, granularity: str = "token") -> float:
+    """Best ROUGE-L over several acceptable gold answers."""
+    return max((rouge_l_score(prediction, g, lang, beta, granularity)
+                for g in golds), default=0.0)
+
+
 def evaluate_predictions(
     predictions: Sequence[str],
     references: Sequence[Sequence[str]],
@@ -269,14 +368,19 @@ def evaluate_predictions(
         )
     n = len(predictions)
     if n == 0:
-        return {"n": 0, "EM": 0.0, "F1": 0.0, "lang": lang,
-                "tokenizer": tokenizer_backend(lang)}
+        return {"n": 0, "EM": 0.0, "F1": 0.0, "ROUGE_L": 0.0, "ROUGE_L_char": 0.0,
+                "lang": lang, "tokenizer": tokenizer_backend(lang)}
     ems = [max_em(p, refs, lang) for p, refs in zip(predictions, references)]
     f1s = [max_f1(p, refs, lang) for p, refs in zip(predictions, references)]
+    rouges = [max_rouge_l(p, refs, lang) for p, refs in zip(predictions, references)]
+    rouge_chars = [max_rouge_l(p, refs, lang, 1.0, "char")
+                   for p, refs in zip(predictions, references)]
     return {
         "n": n,
         "EM": round(sum(ems) / n, 6),
         "F1": round(sum(f1s) / n, 6),
+        "ROUGE_L": round(sum(rouges) / n, 6),
+        "ROUGE_L_char": round(sum(rouge_chars) / n, 6),
         "lang": lang,
         "tokenizer": tokenizer_backend(lang),
     }

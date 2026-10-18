@@ -6,16 +6,32 @@ Format is auto-detected from the file extension so existing ``.json`` files
 keep working while new data can be written as streaming-friendly ``.jsonl``.
 """
 import json
+import logging
 import os
 import random
-from typing import Any, Iterable, List
+from typing import Any, Dict, Iterable, List, Optional
+
+
+#: Logger for determinism advisories. Named (not the root logger) so callers and
+#: tests can attach a handler / assert on records without touching logging config.
+DETERMINISM_LOGGER_NAME = "slm.determinism"
+_LOG = logging.getLogger(DETERMINISM_LOGGER_NAME)
+
+
+def _env_flag(name: str) -> bool:
+    """True when env var ``name`` is set to a truthy value (1/true/yes/on)."""
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _is_jsonl(path: str) -> bool:
     return path.lower().endswith(".jsonl")
 
 
-def set_global_seed(seed: int, deterministic: bool = False) -> None:
+def set_global_seed(
+    seed: int,
+    deterministic: bool = False,
+    allow_non_deterministic_fallback: Optional[bool] = None,
+) -> Dict[str, Any]:
     """Seed every RNG that affects a training or evaluation run.
 
     The baseline pipeline seeded nothing but ``torch.manual_seed`` inside the
@@ -24,16 +40,41 @@ def set_global_seed(seed: int, deterministic: bool = False) -> None:
     seeds Python, NumPy and PyTorch (CPU + all CUDA devices) from one value.
 
     ``deterministic`` additionally forces cuDNN into deterministic mode and asks
-    PyTorch for deterministic kernels. That is slower and can raise for
-    operations with no deterministic implementation, so ``warn_only=True`` is
-    used: a run stays reproducible where the kernel allows it instead of
-    aborting. ``CUBLAS_WORKSPACE_CONFIG`` is set (not overwritten) because
+    PyTorch for deterministic kernels. That is slower -- a **10-30 % GPU
+    throughput overhead** is typical -- and some operations have *no*
+    deterministic implementation at all.
+
+    Safety over strictness
+    ----------------------
+    ``torch.use_deterministic_algorithms(True, warn_only=True)`` is used so such
+    an operation emits a **warning that names the op** instead of a fatal
+    ``RuntimeError`` that would kill a long training run mid-epoch. Set
+    ``allow_non_deterministic_fallback=True`` (or ``ALLOW_NON_DETERMINISTIC_FALLBACK=1``)
+    to also un-deduplicate those warnings (``torch.set_warn_always``) and route
+    them through ``logging`` so every non-deterministic fallback is recorded.
+    ``CUBLAS_WORKSPACE_CONFIG`` is set (never overwritten) because
     ``torch.use_deterministic_algorithms`` requires it before the first cuBLAS
     handle is created.
 
     Torch/NumPy are imported lazily so this module stays importable (and
     unit-testable) on a CPU-only machine with neither installed.
+
+    Returns a small status dict describing what was actually applied, which the
+    training script prints and tests assert on.
     """
+    if allow_non_deterministic_fallback is None:
+        allow_non_deterministic_fallback = _env_flag("ALLOW_NON_DETERMINISTIC_FALLBACK")
+
+    status: Dict[str, Any] = {
+        "seed": int(seed),
+        "deterministic": bool(deterministic),
+        "allow_non_deterministic_fallback": bool(allow_non_deterministic_fallback),
+        "torch": False,
+        "cudnn_deterministic": None,
+        "cudnn_benchmark": None,
+        "use_deterministic_algorithms": None,
+    }
+
     random.seed(seed)
     try:
         import numpy as np
@@ -45,19 +86,66 @@ def set_global_seed(seed: int, deterministic: bool = False) -> None:
     try:
         import torch
     except ImportError:  # pragma: no cover - torch always present in practice
-        return
+        _LOG.info("torch not installed: seeded Python/NumPy RNGs only")
+        return status
 
+    status["torch"] = True
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    if deterministic:
-        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-        torch.backends.cudnn.deterministic = True
-        torch.backends.cudnn.benchmark = False
+
+    if not deterministic:
+        return status
+
+    # ---- Full determinism ------------------------------------------------
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    status["cudnn_deterministic"] = True
+    status["cudnn_benchmark"] = False
+
+    _LOG.warning(
+        "Full determinism enabled: cuDNN deterministic kernels + "
+        "torch.use_deterministic_algorithms(True, warn_only=True). Expect a "
+        "~10-30% GPU throughput overhead; unset DETERMINISTIC=1 to disable."
+    )
+
+    try:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        status["use_deterministic_algorithms"] = "warn_only"
+    except TypeError:
+        # Older torch without the warn_only kwarg: keep strict mode rather than
+        # silently dropping the guarantee.
         try:
-            torch.use_deterministic_algorithms(True, warn_only=True)
-        except Exception:  # pragma: no cover - older torch without warn_only
+            torch.use_deterministic_algorithms(True)
+            status["use_deterministic_algorithms"] = "strict"
+        except Exception:  # pragma: no cover - very old torch
+            status["use_deterministic_algorithms"] = "unavailable"
+    except Exception:  # pragma: no cover - defensive
+        status["use_deterministic_algorithms"] = "unavailable"
+
+    if allow_non_deterministic_fallback:
+        # Report *every* fallback (PyTorch de-duplicates identical warnings by
+        # default) and route Python warnings into logging so the operator/CI log
+        # records exactly which ops fell back to a non-deterministic kernel.
+        try:
+            torch.set_warn_always(True)
+        except Exception:  # pragma: no cover - older torch
             pass
+        try:
+            logging.captureWarnings(True)
+        except Exception:  # pragma: no cover - defensive
+            pass
+        _LOG.warning(
+            "ALLOW_NON_DETERMINISTIC_FALLBACK=1: operations without a "
+            "deterministic kernel will fall back instead of aborting, and "
+            "PyTorch will log each one (e.g. 'aten::... does not have a "
+            "deterministic implementation'). Results stay bit-reproducible "
+            "wherever a deterministic kernel exists and are merely non-exact "
+            "for the flagged ops."
+        )
+
+    return status
 
 
 def read_records(path: str) -> List[dict]:

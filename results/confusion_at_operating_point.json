@@ -1,0 +1,105 @@
+{
+  "router": "outputs/dpo_lora_moe_qwen2_5_0_5b/router/abstention_router.pt",
+  "calibration": "/mnt/e/Research/slm-dpo-verifiable-rewards/results/per_language_calibration.json",
+  "n": 1135,
+  "per_language_tau": {
+    "vi": 0.376437,
+    "en": 0.310798,
+    "zh": 0.410442
+  },
+  "per_language_temperature": {
+    "vi": 1.627703,
+    "en": 1.023044,
+    "zh": 1.367555
+  },
+  "operating_points": {
+    "tau_0.5": {
+      "tau": {
+        "vi": 0.5,
+        "en": 0.5,
+        "zh": 0.5
+      },
+      "matrix": [
+        [
+          174,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          186,
+          0,
+          126
+        ],
+        [
+          0,
+          0,
+          68,
+          74
+        ],
+        [
+          109,
+          72,
+          38,
+          287
+        ]
+      ],
+      "branch_accuracy": 0.63,
+      "abstain_rate": 0.43,
+      "precision": 0.5881,
+      "recall": 0.5672,
+      "f1": 0.5775,
+      "confusion": {
+        "tp": 287,
+        "fp": 201,
+        "fn": 219,
+        "tn": 428
+      }
+    },
+    "per_language_calibrated": {
+      "tau": {
+        "vi": 0.376437,
+        "en": 0.310798,
+        "zh": 0.410442
+      },
+      "matrix": [
+        [
+          8,
+          0,
+          0,
+          167
+        ],
+        [
+          0,
+          71,
+          0,
+          241
+        ],
+        [
+          0,
+          0,
+          36,
+          106
+        ],
+        [
+          3,
+          12,
+          16,
+          475
+        ]
+      ],
+      "branch_accuracy": 0.5198,
+      "abstain_rate": 0.8714,
+      "precision": 0.4803,
+      "recall": 0.9387,
+      "f1": 0.6355,
+      "confusion": {
+        "tp": 475,
+        "fp": 514,
+        "fn": 31,
+        "tn": 115
+      }
+    }
+  }
+}

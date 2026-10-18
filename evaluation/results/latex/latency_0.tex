@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{Inference latency comparison.
+All measurements on NVIDIA RTX 3060, batch\_size=1, max\_new\_tokens=64.
+LoRA-MoE uses 3 experts (Vi + En + Zh), params = 3 $\times$ 1.5M.}
+\label{tab:latency}
+\begin{tabular}{l|c|c}
+\toprule
+\textbf{Method} & \textbf{Params (M)} & \textbf{Latency (ms/sample)} \\
+\midrule
+Base SLM & 0 & 1271 \\
+DPO Vi-Only & 1.5 & 1240 \\
+DPO En-Only & 1.5 & 1311 \\
+DPO Zh-Only & 1.5 & 1209 \\
+Continual FT & 1.5 & \textbf{1194} \\
+Joint Training & 1.5 & 1197 \\
+\textbf{LoRA-MoE (Ours)} & 4.5 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

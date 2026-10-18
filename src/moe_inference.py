@@ -40,7 +40,13 @@ from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from src.evidence_extractor import REFUSAL_TEXT
-from src.moe_router import LANGUAGE_EXPERTS, ABSTAIN_INDEX, load_router
+from src.moe_router import (
+    ABSTAIN_INDEX,
+    LANGUAGE_EXPERTS,
+    load_router,
+    pool_last_layers,
+    position_ids_from_mask,
+)
 
 #: Adapter name used for the shared abstention expert.
 ABSTAIN_NAME = "abstain"
@@ -157,11 +163,12 @@ class MoEEngine:
             # trunk runs before the LM head, so the pooled vectors are
             # bit-identical. Must match scripts/train_abstention_router.py,
             # which produced the router's training representation.
+            enc["position_ids"] = position_ids_from_mask(enc["attention_mask"])
             with self.model.disable_adapter():
                 out = self.model(**enc, output_hidden_states=True, return_dict=True,
                                  num_logits_to_keep=1)
-            layers = out.hidden_states[-self.num_layers:]
-            pooled.append(torch.cat([h.float().mean(dim=1) for h in layers], dim=-1))
+            pooled.append(pool_last_layers(out.hidden_states, enc["attention_mask"],
+                                           self.num_layers))
             # freed before the next chunk: the whole-split case is the one that
             # OOM'd, not the chunk itself.
             torch.cuda.empty_cache()

@@ -33,6 +33,7 @@ cuda-toolkit==13.0.3.0
 datasets==5.0.0
 dill==0.4.1
 filelock==3.29.0
+formulaic==1.2.2
 frozenlist==1.8.0
 fsspec==2026.4.0
 h11==0.16.0
@@ -67,6 +68,7 @@ nvidia-nvshmem-cu13==3.4.5
 nvidia-nvtx==13.0.85
 packaging==26.2
 pandas==3.0.3
+patsy==1.0.3
 peft==0.13.2
 pillow==12.2.0
 propcache==0.5.2
@@ -79,8 +81,10 @@ regex==2026.7.19
 requests==2.34.2
 rich==15.0.0
 safetensors==0.8.0
+scipy==1.15.3
 shellingham==1.5.4
 six==1.17.0
+statsmodels==0.15.0
 sympy==1.14.0
 tokenizers==0.20.3
 torch==2.13.0+cu130
@@ -98,3 +102,10 @@ yarl==1.24.5
 
 # Word (.docx) generation -- scripts/make_paper_docx.py, paper in docs/paper/
 python-docx==1.2.0
+
+# Statistical evaluation -- scripts/statistical_evaluation.py (SciPy paired
+# t-test / Wilcoxon signed-rank, Student-t & bootstrap 95% CIs, effect sizes).
+# scipy is pinned in the alphabetical block above; listed here for discoverability.
+# statsmodels (with its formulaic/patsy deps) provides multipletests() for the
+# FDR / Bonferroni correction; scripts/statistical_evaluation.py has a native
+# SciPy-compatible fallback, and the test suite cross-checks the two.

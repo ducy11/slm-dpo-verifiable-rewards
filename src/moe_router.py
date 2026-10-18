@@ -178,6 +178,46 @@ class AbstentionRouter(nn.Module):
         }
 
 
+def pool_last_layers(
+    hidden_states: Sequence[torch.Tensor],
+    attention_mask: torch.Tensor,
+    num_layers: int,
+) -> torch.Tensor:
+    """Padding-masked mean of the last ``num_layers`` states, concatenated.
+
+    Masking is load-bearing, not cosmetic. Averaging with ``mean(dim=1)`` divides
+    by the *padded* sequence length, so the pooled vector depends on the longest
+    prompt in the batch: measured on the ViQuAD test split, the same question
+    yields pooled vectors differing by up to 24.3 at batch 8 versus batch 32,
+    against a mean magnitude of 1.1. The router is trained at batch 8
+    (``train_abstention_router --hidden-batch-size``) while ``MoEEngine`` chunks
+    at 32, so without masking the abstention head sees inputs it was never
+    trained on, and its decision depends on how requests happen to be batched.
+
+    Callers must also pass mask-derived ``position_ids``
+    (:func:`position_ids_from_mask`): with left padding the default ``arange``
+    positions include the pads, so every real token's RoPE phase shifts with the
+    amount of padding.
+    """
+    mask = attention_mask.unsqueeze(-1).float()          # (B, T, 1)
+    denom = mask.sum(dim=1).clamp(min=1.0)               # (B, 1)
+    layers = list(hidden_states)[-num_layers:]
+    return torch.cat([((h.float() * mask).sum(dim=1) / denom) for h in layers],
+                     dim=-1)
+
+
+def position_ids_from_mask(attention_mask: torch.Tensor) -> torch.Tensor:
+    """Left-padding-safe ``position_ids``: pads get 0, real tokens count 0..n-1.
+
+    Qwen2's default is ``arange(seq_len)``, which counts the pads too, so with
+    left padding a row's real tokens start at position ``n_pad`` instead of 0.
+    The representation then depends on the batch, which is the second half of the
+    batch-dependence fixed by :func:`pool_last_layers`.
+    """
+    pos = attention_mask.long().cumsum(-1) - 1
+    return pos.masked_fill(attention_mask == 0, 0)
+
+
 def save_router(
     router: AbstentionRouter, path: str, extra: Optional[Dict[str, Any]] = None
 ) -> None:

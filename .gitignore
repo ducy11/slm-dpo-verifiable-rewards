@@ -3,6 +3,9 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Training / evaluation run logs (host-specific, not reproducible artefacts)
+logs/
+
 # C extensions
 *.so
 
