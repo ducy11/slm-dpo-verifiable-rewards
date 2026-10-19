@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    42
+  ],
+  "results": {
+    "sft": {
+      "42": {
+        "EM": 0.16,
+        "Acc": 0.4457,
+        "F1": 0.3449,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.4674,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4236
+      }
+    }
+  }
+}

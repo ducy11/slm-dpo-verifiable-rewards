@@ -1,0 +1,26 @@
+{
+  "generated_from": "evaluation/results/pareto/sft_per_seed.json",
+  "rows": {
+    "sft_s42/ViQuAD": {
+      "arm": "sft",
+      "seed": 42,
+      "dataset": "ViQuAD",
+      "adapter": "checkpoints/sft_s42/final",
+      "metric_backend": "legacy",
+      "n_answerable": 175,
+      "n_impossible": 111,
+      "extractive_em": 0.16,
+      "extractive_acc": 0.4457,
+      "extractive_f1": 0.3449,
+      "refusal_precision": 0.4674,
+      "refusal_recall": 0.3874,
+      "refusal_f1": 0.4236,
+      "refusal_tp": 43,
+      "refusal_fp": 49,
+      "refusal_fn": 68,
+      "refusal_tn": 126,
+      "average_margin": 0.4563,
+      "average_margin_vs_rejected": 0.0738
+    }
+  }
+}
