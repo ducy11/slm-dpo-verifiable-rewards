@@ -307,6 +307,14 @@ outputs/
 wandb/
 *.log
 
+#    Derived union of the three per-language verifiable-reward sets, used by the
+#    single-shared-adapter baseline.  It is a byte-level concatenation of
+#    data/preference/vr/vr_{vi,en,zh}_dpo_{train,validation}.jsonl (~28 MB) and is
+#    rebuilt in one command, so it is never committed; see
+#    docs/revision_6039/response_to_reviewers.md.
+data/preference/vr/vr_mix_dpo_train.jsonl
+data/preference/vr/vr_mix_dpo_validation.jsonl
+
 # 4. Personal progress notes (internal, not part of the artefact).
 weekly-reports/
 

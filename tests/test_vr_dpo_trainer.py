@@ -248,6 +248,54 @@ class TestTRLAPICompatibility(unittest.TestCase):
         )
 
 
+class TestSFTBaselineSwitch(unittest.TestCase):
+    """The ``--dpo-alpha`` switch that produces the SFT baseline arm.
+
+    ``--dpo-alpha 0 --rpo-alpha 1`` removes the preference contrast and keeps
+    only the NLL on the chosen completion, i.e. supervised fine-tuning on the same
+    verifiable-reward pairs. The switch is a no-op at its default of 1.0, so an
+    accidental wiring mistake would silently train plain (or weighted) DPO and
+    still write a ``variant.json`` claiming an SFT arm; these assertions make that
+    visible without needing a forward pass.
+    """
+
+    def test_trainer_accepts_the_scale_with_a_no_op_default(self):
+        import inspect
+
+        from src.vr_dpo_trainer import VRDPOTrainer
+        params = inspect.signature(VRDPOTrainer.__init__).parameters
+        self.assertIn("dpo_alpha", params,
+                      "VRDPOTrainer must accept dpo_alpha")
+        self.assertEqual(params["dpo_alpha"].default, 1.0,
+                         "the default must be a no-op (1.0), not 0.0")
+
+    def test_cli_flag_exists_and_is_forwarded(self):
+        import inspect
+
+        import scripts.train_vr_dpo as tvr
+        src = inspect.getsource(tvr)
+        self.assertIn('"--dpo-alpha"', src)
+        self.assertIn("dpo_alpha=args.dpo_alpha", src,
+                      "the flag is parsed but never forwarded to VRDPOTrainer")
+        self.assertIn('"dpo_alpha": args.dpo_alpha', src,
+                      "variant.json must record the switch for traceability")
+
+    def test_scale_applies_to_the_preference_term_only(self):
+        import inspect
+
+        from src.vr_dpo_trainer import VRDPOTrainer
+        src = inspect.getsource(VRDPOTrainer.get_batch_loss_metrics)
+        scale_at = src.index("weighted = weighted * self.dpo_alpha")
+        anchor_at = src.index("weighted = weighted + nll_term")
+        self.assertLess(
+            scale_at, anchor_at,
+            "the scale must be applied to the preference term before the NLL "
+            "anchor is added, otherwise the anchor is scaled too and "
+            "dpo_alpha=0 would zero the whole loss",
+        )
+        self.assertNotIn("policy_nll_loss * self.dpo_alpha", src)
+
+
 class TestRefLogpsCache(unittest.TestCase):
     """The disk cache that makes `--resume` restarts affordable.
 

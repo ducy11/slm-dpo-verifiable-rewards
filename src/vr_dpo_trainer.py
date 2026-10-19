@@ -412,6 +412,7 @@ class VRDPOTrainer(DPOTrainer):
         margin_temperature: float = 0.2,
         margin_gamma: float = 1.0,
         margin_normaliser: Optional[float] = None,
+        dpo_alpha: float = 1.0,
         ref_logps_cache_dir: Optional[str] = None,
         ref_logps_cache_data_id: Optional[str] = None,
         lang_loss_scales: Optional[Dict[str, float]] = None,
@@ -425,6 +426,11 @@ class VRDPOTrainer(DPOTrainer):
         #: Exponent applied to the margin under ``margin_weight_mode="power"``;
         #: the margin-strength axis of the Pareto sweep (see scripts/pareto_sweep.py).
         self.margin_gamma = float(margin_gamma)
+        #: Scale on the preference term. ``dpo_alpha = 0`` with
+        #: ``rpo_alpha = 1`` removes the preference contrast and keeps only the
+        #: NLL on the chosen completion -- the supervised fine-tuning arm used as
+        #: a reviewer-requested baseline. The default 1.0 is a no-op.
+        self.dpo_alpha = float(dpo_alpha)
         #: Dataset-level mean of ``f(margin)`` from ``weight_normaliser``. When
         #: set, weights no longer depend on batch composition, which is what makes
         #: the mechanism survive ``per_device_train_batch_size=1``.
@@ -649,6 +655,14 @@ class VRDPOTrainer(DPOTrainer):
             metrics["margin_weight/mean"] = w.mean().detach().cpu()
         else:
             weighted = losses.mean()
+
+        # Optional scale on the preference term (default 1.0 = no-op). With
+        # ``dpo_alpha = 0`` and an active anchor the preference contrast is
+        # dropped entirely and only the NLL on the chosen completion remains,
+        # which is the supervised fine-tuning baseline the reviewers asked for.
+        if self.dpo_alpha != 1.0:
+            weighted = weighted * self.dpo_alpha
+            metrics["dpo_alpha"] = self.dpo_alpha
 
         # NLL anchor: either the fixed-scalar TRL behaviour, or a dynamic
         # balancer that re-weights the two objectives per step (see

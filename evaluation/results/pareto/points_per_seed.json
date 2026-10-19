@@ -15,6 +15,26 @@
         "Refusal_P": 0.4565,
         "Refusal_R": 0.3784,
         "Refusal_F1": 0.4138
+      },
+      "1337": {
+        "EM": 0.1714,
+        "Acc": 0.3657,
+        "F1": 0.326,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.4624,
+        "Refusal_R": 0.3874,
+        "Refusal_F1": 0.4216
+      },
+      "2024": {
+        "EM": 0.1771,
+        "Acc": 0.3657,
+        "F1": 0.3234,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.4421,
+        "Refusal_R": 0.3784,
+        "Refusal_F1": 0.4078
       }
     },
     "g1_a0.25": {

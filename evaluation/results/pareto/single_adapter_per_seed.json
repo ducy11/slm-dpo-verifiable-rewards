@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    42
+  ],
+  "results": {
+    "single_adapter": {
+      "42": {
+        "EM": 0.0,
+        "Acc": 0.0282,
+        "F1": 0.0299,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.5931,
+        "Refusal_R": 0.6618,
+        "Refusal_F1": 0.6256
+      }
+    }
+  }
+}
