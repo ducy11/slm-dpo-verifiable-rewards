@@ -1,0 +1,66 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "note": "Counts are over AutoTokenizer.get_vocab(); byte-level BPE entries are decoded before script classification.",
+  "composition": {
+    "vocab_entries": 151665,
+    "han_containing": 25619,
+    "han_containing_pct": 16.89,
+    "han_single_character": 8609,
+    "ascii_only": 94380,
+    "ascii_only_pct": 62.23,
+    "other_non_ascii": 30218,
+    "other_non_ascii_pct": 19.92,
+    "undecodable_bytes": 1448,
+    "undecodable_bytes_pct": 0.95
+  },
+  "splits": {
+    "ViQuAD": {
+      "n": 175,
+      "tokens_total": 2202,
+      "chars_total": 7201,
+      "words_total": 1586,
+      "tokens_per_char": 0.3058,
+      "tokens_per_word": 1.3884,
+      "mean_tokens_per_answer": 12.583,
+      "median_tokens_per_answer": 8.0,
+      "p90_tokens_per_answer": 29.0,
+      "max_tokens_per_answer": 77.0,
+      "pct_single_token": 0.0,
+      "lang": "vi",
+      "path": "data/preference/dpo_test.jsonl",
+      "chars_per_token": 3.27
+    },
+    "SQuAD": {
+      "n": 312,
+      "tokens_total": 1587,
+      "chars_total": 6247,
+      "words_total": 976,
+      "tokens_per_char": 0.254,
+      "tokens_per_word": 1.626,
+      "mean_tokens_per_answer": 5.087,
+      "median_tokens_per_answer": 4.0,
+      "p90_tokens_per_answer": 10.0,
+      "max_tokens_per_answer": 35.0,
+      "pct_single_token": 7.69,
+      "lang": "en",
+      "path": "data/preference/squad_dpo_test.jsonl",
+      "chars_per_token": 3.94
+    },
+    "DuReader": {
+      "n": 142,
+      "tokens_total": 3560,
+      "chars_total": 5275,
+      "words_total": 171,
+      "tokens_per_char": 0.6749,
+      "tokens_per_word": 20.8187,
+      "mean_tokens_per_answer": 25.07,
+      "median_tokens_per_answer": 22.0,
+      "p90_tokens_per_answer": 48.0,
+      "max_tokens_per_answer": 61.0,
+      "pct_single_token": 0.0,
+      "lang": "zh",
+      "path": "data/preference/zh_dpo_test.jsonl",
+      "chars_per_token": 1.48
+    }
+  }
+}
