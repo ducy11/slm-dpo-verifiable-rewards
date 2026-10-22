@@ -25,6 +25,116 @@
         "Refusal_P": 0.5905,
         "Refusal_R": 0.6618,
         "Refusal_F1": 0.6241
+      },
+      "2024": {
+        "EM": 0.0,
+        "Acc": 0.0352,
+        "F1": 0.0255,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.588,
+        "Refusal_R": 0.6618,
+        "Refusal_F1": 0.6227
+      }
+    }
+  },
+  "results_by_dataset": {
+    "single_adapter": {
+      "42": {
+        "ViQuAD": {
+          "EM": 0.2057,
+          "Acc": 0.3314,
+          "F1": 0.3222,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4571,
+          "Refusal_R": 0.4324,
+          "Refusal_F1": 0.4444
+        },
+        "SQuAD": {
+          "EM": 0.3173,
+          "Acc": 0.5096,
+          "F1": 0.4439,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.5572,
+          "Refusal_R": 0.5957,
+          "Refusal_F1": 0.5758
+        },
+        "DuReader": {
+          "EM": 0.0,
+          "Acc": 0.0282,
+          "F1": 0.0299,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.5931,
+          "Refusal_R": 0.6618,
+          "Refusal_F1": 0.6256
+        }
+      },
+      "1337": {
+        "ViQuAD": {
+          "EM": 0.1943,
+          "Acc": 0.3257,
+          "F1": 0.3168,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4455,
+          "Refusal_R": 0.4414,
+          "Refusal_F1": 0.4434
+        },
+        "SQuAD": {
+          "EM": 0.3173,
+          "Acc": 0.5096,
+          "F1": 0.44,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.5512,
+          "Refusal_R": 0.6011,
+          "Refusal_F1": 0.5751
+        },
+        "DuReader": {
+          "EM": 0.0,
+          "Acc": 0.0141,
+          "F1": 0.0234,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.5905,
+          "Refusal_R": 0.6618,
+          "Refusal_F1": 0.6241
+        }
+      },
+      "2024": {
+        "ViQuAD": {
+          "EM": 0.2,
+          "Acc": 0.3257,
+          "F1": 0.3148,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4486,
+          "Refusal_R": 0.4324,
+          "Refusal_F1": 0.4404
+        },
+        "SQuAD": {
+          "EM": 0.3205,
+          "Acc": 0.5096,
+          "F1": 0.4411,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.5463,
+          "Refusal_R": 0.5957,
+          "Refusal_F1": 0.57
+        },
+        "DuReader": {
+          "EM": 0.0,
+          "Acc": 0.0352,
+          "F1": 0.0255,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.588,
+          "Refusal_R": 0.6618,
+          "Refusal_F1": 0.6227
+        }
       }
     }
   }

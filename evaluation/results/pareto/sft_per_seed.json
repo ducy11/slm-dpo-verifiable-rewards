@@ -25,6 +25,56 @@
         "Refusal_P": 0.4681,
         "Refusal_R": 0.3964,
         "Refusal_F1": 0.4293
+      },
+      "2024": {
+        "EM": 0.1714,
+        "Acc": 0.4171,
+        "F1": 0.3353,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.4457,
+        "Refusal_R": 0.3694,
+        "Refusal_F1": 0.4039
+      }
+    }
+  },
+  "results_by_dataset": {
+    "sft": {
+      "42": {
+        "ViQuAD": {
+          "EM": 0.16,
+          "Acc": 0.4457,
+          "F1": 0.3449,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4674,
+          "Refusal_R": 0.3874,
+          "Refusal_F1": 0.4236
+        }
+      },
+      "1337": {
+        "ViQuAD": {
+          "EM": 0.1486,
+          "Acc": 0.4343,
+          "F1": 0.3366,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4681,
+          "Refusal_R": 0.3964,
+          "Refusal_F1": 0.4293
+        }
+      },
+      "2024": {
+        "ViQuAD": {
+          "EM": 0.1714,
+          "Acc": 0.4171,
+          "F1": 0.3353,
+          "ROUGE_L": null,
+          "ROUGE_L_char": null,
+          "Refusal_P": 0.4457,
+          "Refusal_R": 0.3694,
+          "Refusal_F1": 0.4039
+        }
       }
     }
   }
