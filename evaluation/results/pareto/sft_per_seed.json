@@ -1,6 +1,8 @@
 {
   "seeds": [
-    42
+    42,
+    1337,
+    2024
   ],
   "results": {
     "sft": {
@@ -13,6 +15,16 @@
         "Refusal_P": 0.4674,
         "Refusal_R": 0.3874,
         "Refusal_F1": 0.4236
+      },
+      "1337": {
+        "EM": 0.1486,
+        "Acc": 0.4343,
+        "F1": 0.3366,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.4681,
+        "Refusal_R": 0.3964,
+        "Refusal_F1": 0.4293
       }
     }
   }

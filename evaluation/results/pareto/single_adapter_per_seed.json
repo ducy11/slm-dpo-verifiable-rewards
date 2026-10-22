@@ -1,6 +1,8 @@
 {
   "seeds": [
-    42
+    42,
+    1337,
+    2024
   ],
   "results": {
     "single_adapter": {
@@ -13,6 +15,16 @@
         "Refusal_P": 0.5931,
         "Refusal_R": 0.6618,
         "Refusal_F1": 0.6256
+      },
+      "1337": {
+        "EM": 0.0,
+        "Acc": 0.0141,
+        "F1": 0.0234,
+        "ROUGE_L": null,
+        "ROUGE_L_char": null,
+        "Refusal_P": 0.5905,
+        "Refusal_R": 0.6618,
+        "Refusal_F1": 0.6241
       }
     }
   }
