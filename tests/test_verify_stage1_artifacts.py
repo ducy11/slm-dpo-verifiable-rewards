@@ -35,6 +35,7 @@ from scripts.verify_stage1_artifacts import (
     read_train_loss,
     render_table,
     resolve_hyperparams,
+    resumable_checkpoint_dirs,
     status_of,
     summarise,
     verify_expert,
@@ -210,6 +211,53 @@ class TestCheckpointDiscovery(ArtifactTestCase):
 
     def test_missing_directory_returns_empty(self):
         self.assertEqual(checkpoint_dirs(self.path("nope")), [])
+
+
+class TestResumableCheckpointDiscovery(ArtifactTestCase):
+    """A checkpoint whose save was interrupted must never be the resume target.
+
+    On 22/10 a full disk left ``checkpoint-10`` holding only ``README.md``; because
+    the resume path took the newest ``checkpoint-*`` it picked that husk, the
+    trainer raised "Can't find a valid checkpoint", and the driver re-picked it for
+    fifty attempts in each of ten watchdog passes.
+    """
+
+    def husk(self, run, step):
+        """What a killed save leaves behind: README.md and nothing else."""
+        directory = os.path.join(run, f"checkpoint-{step}")
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, "README.md"), "w", encoding="utf-8") as f:
+            f.write("interrupted save\n")
+        return directory
+
+    def complete(self, run, step):
+        """A checkpoint with weights and the trainer state the trainer writes last."""
+        directory = os.path.join(run, f"checkpoint-{step}")
+        self.write_adapter(directory)
+        self.write_state(directory, step=step)
+        return directory
+
+    def test_husk_is_skipped_in_favour_of_the_older_complete_one(self):
+        run = self.path("run")
+        self.complete(run, 10)
+        self.husk(run, 20)
+        self.assertEqual([os.path.basename(p) for p in resumable_checkpoint_dirs(run)],
+                         ["checkpoint-10"])
+
+    def test_newest_complete_checkpoint_wins(self):
+        run = self.path("run")
+        self.complete(run, 10)
+        self.complete(run, 20)
+        self.assertEqual([os.path.basename(p) for p in resumable_checkpoint_dirs(run)],
+                         ["checkpoint-20", "checkpoint-10"])
+
+    def test_only_husks_means_start_from_step_zero(self):
+        run = self.path("run")
+        self.husk(run, 10)
+        self.assertEqual(resumable_checkpoint_dirs(run), [])
+
+    def test_missing_directory_returns_empty(self):
+        self.assertEqual(resumable_checkpoint_dirs(self.path("nope")), [])
 
 
 class TestWeightsIntegrity(ArtifactTestCase):

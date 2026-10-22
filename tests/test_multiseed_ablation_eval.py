@@ -21,6 +21,7 @@ from scripts.multiseed_ablation_eval import (
     adapter_dir,
     already_scored,
     arm_available,
+    load_detail,
     load_payload,
     save_payload,
 )
@@ -123,6 +124,51 @@ class TestPayloadMerge(unittest.TestCase):
             save_payload(path, payload)
             out = load_payload(path)
             self.assertEqual(set(out["results"]), {"vanilla_dpo", "margin_only"})
+
+
+class TestDetailSidecarMerge(unittest.TestCase):
+    """A re-run must not wipe per-dataset rows it did not measure.
+
+    ``results[arm][seed]`` holds only the *last* dataset scored for a seed (DuReader
+    for the shared adapter), so the sidecar is what carries the per-dataset numbers.
+    It is rewritten at the end of every run: before the merge fix, re-running the
+    evaluation for one new seed wrote an empty ``rows`` and the downstream finaliser
+    waited for per-dataset numbers that had already been computed.
+    """
+
+    def write_sidecar(self, path, rows):
+        save_payload(path, {"generated_from": "x_per_seed.json", "rows": rows})
+        return path
+
+    def test_missing_sidecar_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(load_detail(os.path.join(tmp, "nope_detail.json")), {})
+
+    def test_reads_existing_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_sidecar(os.path.join(tmp, "d.json"),
+                                      {"sft_s42/ViQuAD": {"seed": 42, "dataset": "ViQuAD"}})
+            self.assertEqual(sorted(load_detail(path)), ["sft_s42/ViQuAD"])
+
+    def test_corrupt_sidecar_does_not_raise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "d.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("{not json")
+            self.assertEqual(load_detail(path), {})
+
+    def test_merge_keeps_rows_from_the_previous_run(self):
+        """The exact sequence main() performs: load, add the new seed, save."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_sidecar(
+                os.path.join(tmp, "sft_per_seed_detail.json"),
+                {"sft_s42/ViQuAD": {"seed": 42, "dataset": "ViQuAD"},
+                 "sft_s1337/ViQuAD": {"seed": 1337, "dataset": "ViQuAD"}})
+            detail = load_detail(path)
+            detail["sft_s2024/ViQuAD"] = {"seed": 2024, "dataset": "ViQuAD"}
+            save_payload(path, {"generated_from": "x", "rows": detail})
+            self.assertEqual(sorted(load_detail(path)),
+                             ["sft_s1337/ViQuAD", "sft_s2024/ViQuAD", "sft_s42/ViQuAD"])
 
 
 class TestStatisticalEvaluationContract(unittest.TestCase):
