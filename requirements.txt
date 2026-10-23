@@ -100,6 +100,11 @@ urllib3==2.7.0
 xxhash==3.8.1
 yarl==1.24.5
 
+# NOTE on the comments below: the packages are what the released tree needs.  The
+# `scripts/...` names they mention are the internal drivers, which are not part of
+# the public release (section 8 of .gitignore).  Where a comment names one, read it
+# as provenance for the artefact it produced rather than as a command to run.
+
 # Word (.docx) generation -- scripts/make_paper_docx.py, paper in docs/paper/
 python-docx==1.2.0
 

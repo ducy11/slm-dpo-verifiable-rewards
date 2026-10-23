@@ -6,6 +6,15 @@ abstention-routing LoRA-MoE). Every claim below is tied to a file and a line in
 the **baseline** commit (`chore: baseline recovered codebase`), so it can be
 re-verified with `git show <commit>:<path> | sed -n '<line>p'`.
 
+> **Note on the paths cited here (public release).** Most of this audit points at
+> files under `scripts/`, which is not part of the published tree — the sweep
+> drivers, the orchestration and the manuscript tooling are internal (see section 8
+> of `.gitignore` and the README). The claims themselves stay checkable: the code
+> that implements the method is in `src/`, the scoring code in `evaluation/`, the
+> training pairs in `data/preference/`, and every artefact in `results/` and
+> `evaluation/results/`. Where a line below names a `scripts/...` file, read it as
+> the internal driver for the artefact next to it rather than as a link.
+
 The five flaws map onto the code as follows.
 
 ---

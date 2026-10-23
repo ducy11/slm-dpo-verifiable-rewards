@@ -365,3 +365,36 @@ docs/paper/latex/ICEIR2026_Grounded_DPO_SLM.pdf
 #    stops it from being re-added to a published branch; it does not untrack
 #    files that are already committed (see the reminder at the top of section 6).
 docs/
+
+# 8. Public-release exclusions.  Required before the repository is flipped from
+#    private to public.
+#
+#    scripts/ holds internal experimentation, the sweep drivers, debugging
+#    helpers and the manuscript-authoring tooling.  None of it is needed to
+#    consume the released artefacts: the method itself lives under src/, the
+#    scoring and evaluation code under evaluation/, the training pairs under
+#    data/preference/, and every number in the paper under results/ and
+#    evaluation/results/.  The drivers are also host-specific -- WSL2 paths, one
+#    RTX 3060, a watchdog loop and a resume protocol written for a machine that
+#    kills long processes -- so they would not run unchanged elsewhere.
+#
+#    NOTE: like docs/, scripts/ is still TRACKED on this working branch.  The
+#    rule stops it from being re-added; it does not untrack what is already
+#    committed.  See tools/prepush_audit.sh and the release checklist.
+scripts/
+
+# The editor configuration carries machine-local settings (interpreter paths,
+# linting choices) that say nothing about the science.
+.vscode/
+
+# Remaining artefact patterns from the audit: weights, caches and OS metadata.
+# checkpoints/ is already excluded above; these catch a stray copy that lands
+# outside it.
+*.bin
+*.pt
+*.pth
+*.onnx
+runs/
+Thumbs.db
+.DS_Store
+

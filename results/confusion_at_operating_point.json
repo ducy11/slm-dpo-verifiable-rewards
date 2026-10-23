@@ -1,6 +1,6 @@
 {
   "router": "outputs/dpo_lora_moe_qwen2_5_0_5b/router/abstention_router.pt",
-  "calibration": "/mnt/e/Research/slm-dpo-verifiable-rewards/results/per_language_calibration.json",
+  "calibration": "results/per_language_calibration.json",
   "n": 1135,
   "per_language_tau": {
     "vi": 0.376437,
