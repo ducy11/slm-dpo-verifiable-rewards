@@ -48,12 +48,15 @@ removed=$(git diff --cached --name-status | awk '$1 ~ /^D/ {print $2}' \
 
 # 2 ---------------------------------------------------------------------------
 hdr "2. credentials in tracked files"
+# The scanner excludes itself: SECRET_RE below literally contains the patterns it
+# searches for, which is a self-detection, not a leak.
 SECRET_RE='hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|sk-ant-|AIza[A-Za-z0-9_-]{30,}|'
 SECRET_RE+='gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-|'
 SECRET_RE+='-----BEGIN [A-Z ]*PRIVATE KEY-----|'
 SECRET_RE+='(api[_-]?key|secret[_-]?key|access[_-]?token|password|passwd|'
 SECRET_RE+='client[_-]?secret)[[:space:]]*[=:][[:space:]]*["][^"]{8,}'
-hits=$(git grep -nIE "$SECRET_RE" -- . 2>/dev/null || true)
+hits=$(git grep -nIE "$SECRET_RE" -- . \
+        ':(exclude)tools/prepush_audit.sh' 2>/dev/null || true)
 if [[ -n "$hits" ]]; then
   bad "credential-shaped strings in tracked files:"; printf '       %s\n' "$hits"
 else
@@ -69,7 +72,8 @@ hdr "3. absolute local paths in tracked files"
 PATH_RE='(/home/[a-zA-Z0-9_.-]+|/mnt/[a-z]/|/Users/[a-zA-Z0-9_.-]+|[A-Z]:[\\/])'
 hits=$(git grep -nIE "$PATH_RE" -- '*.py' '*.sh' '*.yaml' '*.yml' '*.md' '*.txt' \
         '*.example' 'results/*.json' 'evaluation/results/*.json' \
-        ':(exclude)evaluation/results/responses/*' 2>/dev/null || true)
+        ':(exclude)evaluation/results/responses/*' \
+        ':(exclude)tools/prepush_audit.sh' 2>/dev/null || true)
 if [[ -n "$hits" ]]; then
   bad "absolute paths in tracked code or artefacts:"; printf '       %s\n' "$hits"
 else
