@@ -194,7 +194,7 @@ than the headline numbers:
 * **Chinese extraction stays negligible** (EM 0.007–0.014; character-level ROUGE-L
   0.085 against 0.492) because the vocabulary is English-dominated (62.2% pure
   ASCII, 16.9% with any Han character), and **Vietnamese abstention is at chance**
-  (AUROC 0.531 ± 0.007) on 111 impossible items out of 10,286.
+  (AUROC 0.531 ± 0.007) on 111 impossible items out of 286.
 * **The end-to-end routing is single-run** and the abstention head overfits
   (train-to-test AUROC gap 0.09); effects below the seed standard deviation are not
   called significant anywhere in the paper.
