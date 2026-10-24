@@ -9,8 +9,8 @@
 Faculty of Computer Science, University of Information Technology (VNU-HCM), Ho Chi Minh City, Vietnam<br>
 Corresponding author: Viet-Hang Duong — `hangdv@uit.edu.vn`
 
-Paper ID **6039**, SOICT 2026, to appear in Springer *Communications in Computer and
-Information Science* (CCIS), short paper (11 pages).
+The DOI and page numbers are assigned by Springer after the proceedings are
+compiled; this entry is updated when they appear.
 
 ## Overview
 
@@ -215,9 +215,6 @@ than the headline numbers:
   note      = {Short paper}
 }
 ```
-
-The DOI and page numbers are assigned by Springer after the proceedings are
-compiled; this entry is updated when they appear.
 
 ## License
 
