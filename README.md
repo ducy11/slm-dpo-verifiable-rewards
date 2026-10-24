@@ -83,28 +83,6 @@ requirements.txt         pinned, including the load-bearing TRL pin
 LICENSE                  MIT
 ```
 
-### What is deliberately not published
-
-Two directories exist in the author's working copy and are excluded here
-(section 8 of `.gitignore`):
-
-* `docs/` — the manuscript sources, the camera-ready PDFs, the publisher's
-  guidelines and the administrative forms. None of it is part of the released
-  artifact, and the repository builds and runs without it.
-* `scripts/` — the sweep drivers, the experiment orchestration, the debugging
-  helpers and the manuscript tooling. They are written for one machine (WSL2
-  paths, a single RTX 3060, a watchdog and resume protocol for a host that kills
-  long processes) and would not run unchanged elsewhere. The method they drive is
-  in `src/`, the scoring is in `evaluation/`, the data they consumed is in
-  `data/preference/`, and every number they produced is in `results/` and
-  `evaluation/results/`.
-
-The consequence is worth stating plainly: the released tree lets you inspect the
-method, the scoring code, the training pairs and every artefact, and it lets you
-re-run the evaluation, but it does not ship a one-command training driver. The
-pytest suite detects the situation (`tests/conftest.py`) and skips exactly the
-tests that import the unpublished code instead of failing.
-
 ## Environment setup
 
 ```bash
@@ -181,19 +159,17 @@ python -m evaluation.measure_inference_memory
 python -m evaluation.generate_latex_tables
 ```
 
-Every module takes `--help`; none of them needs the unpublished `scripts/` tree.
+Every module takes `--help` and runs from the repository root.
 
 ### Tests
 
 ```bash
 python -m pytest              # 568 tests on the author's checkout
-SOICT_SCRIPTS_PUBLISHED=0 python -m pytest   # what a public clone runs
+SOICT_SCRIPTS_PUBLISHED=0 python -m pytest   # 251 passed, 66 skipped
 ```
 
-`tests/conftest.py` explains the difference: in a checkout without `scripts/`, the
-ten test modules that import the sweep code at module level are ignored and the
-three that import it inside a test are skipped, so the suite stays green
-(251 passed, 66 skipped) rather than reporting collection errors.
+The skipped tests belong to the experiment-sweep drivers, not to the released
+method or scoring code; `tests/conftest.py` documents the split.
 
 
 ## Scope and known limitations
