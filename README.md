@@ -19,12 +19,12 @@ directions: return the answer span when the context supports it, and refuse when
 does not. At 0.5B parameters, plain DPO leaves that tension uncontrolled, and the
 usual fix -- reporting one number that went up -- hides the cost that went down.
 
-This repository holds the code, the training pairs and every artefact behind the
-paper's numbers. The paper's claim is deliberately narrow: **it maps the
+This repository holds the code, the training pairs and every measurement artefact
+behind the paper's numbers. The paper's claim is deliberately narrow: **it maps the
 extraction/abstention surface of a 0.5B model and reports where each mechanism
 helps**, not a configuration that improves both axes at once. Six of the seven
-operating points on the measured grid are Pareto-optimal and no point dominates
-another; two controls (a shared multilingual adapter and a trained SFT arm) score
+operating points on the measured grid are Pareto-optimal — only γ = 2 is dominated,
+by γ = 1; two controls (a shared multilingual adapter and a trained SFT arm) score
 above the whole tuned grid on the joint H-Macro, and the paper says so.
 
 * Base model: `Qwen/Qwen2.5-0.5B-Instruct` — 494M parameters, 151,936-entry embedding.
@@ -40,8 +40,10 @@ each pair is weighted by its own verifiable margin ΔR, rectified at zero and
 normalized over the training set so that the mean weight is 1. The NLL anchor
 (α_NLL = 1.0) keeps the policy near the reference and is what buys refusal
 behaviour; the paper reports it as a *cost* on strict exact match, not a free gain.
-Both switches live in one place (`--margin-mode`, `--rpo-alpha`), which is how the
-matched ablation arms differ in the mechanism and in nothing else.
+Both switches are recorded per arm (`margin_mode`, `rpo_alpha` in
+`evaluation/results/ablation_point1_results.json`, set by the internal training driver
+as `--margin-mode` / `--rpo-alpha`), which is how the matched ablation arms differ in
+the mechanism and in nothing else.
 
 ### 2. Deterministic grounded verifier — offline, CPU only
 
@@ -129,10 +131,10 @@ row below names the artefact that backs a claim in the paper.
 | Paper item | Artefact in this repository | How it is produced |
 |---|---|---|
 | Table 1 — ViQuAD ablation, mean ± std over three seeds | `evaluation/results/multiseed/ablation_per_seed.json` (+ `_detail.json`) | `python -m evaluation.eval_ablation_point1` per arm, aggregated by the statistical layer |
-| Table 2 — verifier effectiveness (separation AUROC, precision/recall/F1) | `evaluation/results/verifier_benchmark_results.json` | `python -m evaluation.benchmark_verifier` (CPU only) |
+| §4.4 (prose, no table) — verifier effectiveness (separation AUROC, precision/recall/F1) | `evaluation/results/verifier_benchmark_results.json` | `python -m evaluation.benchmark_verifier` (CPU only) |
 | Table 3 — router confusion matrix and per-language τ* | `results/confusion_at_operating_point.json`, `results/per_language_calibration.json` | `python -m evaluation.calibration`, then the confusion artefact |
-| Pareto surface, six of seven points non-dominated | `evaluation/results/pareto/{pareto,points,points_per_seed}.json` | `python -m evaluation.eval_multi_dataset` per grid point |
-| Shared-adapter and SFT controls | `evaluation/results/pareto/sft_per_seed.json`, `evaluation/results/multiseed_zh/` | same protocol, control arms |
+| Table 2 — extraction/refusal surface, six of seven points non-dominated | `evaluation/results/pareto/{pareto,points,points_per_seed}.json` | `python -m evaluation.eval_multi_dataset` per grid point |
+| Shared-adapter and SFT controls | `evaluation/results/pareto/sft_per_seed.json`, `evaluation/results/pareto/single_adapter_per_seed.json` | same protocol, control arms |
 | Router seed study (five seeds) | `results/router_seed_study.json` | repeated router training, one seed per run |
 | Verifier leakage audit (0.925 upper bound) | `results/verifier_leakage.json` | reference-free vs gold-supervised comparison |
 | Tokenizer ceiling for Chinese | `results/tokenizer_fertility.json`, `results/vocab_composition.json` | `python -m evaluation.tokenizer_fertility` |
@@ -174,12 +176,13 @@ Every module takes `--help` and runs from the repository root.
 ### Tests
 
 ```bash
-python -m pytest              # 568 tests on the author's checkout
+python -m pytest              # 568 passed, 1 skipped (569 collected)
 SOICT_SCRIPTS_PUBLISHED=0 python -m pytest   # 251 passed, 66 skipped
 ```
 
-The skipped tests belong to the experiment-sweep drivers, not to the released
-method or scoring code; `tests/conftest.py` documents the split.
+65 of the 66 skips belong to the experiment-sweep drivers, not to the released
+method or scoring code; `tests/conftest.py` documents the split, and the last one is
+an optional-dataset integration test in `tests/test_reward_verifier.py`.
 
 
 ## Scope and known limitations
@@ -192,9 +195,10 @@ than the headline numbers:
   than doubles Vietnamese refusal F1 (q = 0.004) at a quantified strict-EM cost.
   The exact-match change of margin weighting (+0.006) is smaller than the seed
   standard deviation and is reported as *not claimed*.
-* **Two controls beat the whole tuned grid** on the joint H-Macro (a shared
-  multilingual adapter at 0.375 and a trained SFT arm at 0.370, against 0.365–0.368
-  for the grid), and the SFT arm also leads on lenient accuracy. Preference
+* **Two controls beat the whole tuned grid** on the joint H-Macro (a trained SFT arm
+  at 0.375 and a shared multilingual adapter at 0.370, against 0.365–0.368 for the
+  grid; the paper's sentence prints the two values in the opposite order), and the SFT
+  arm also leads on lenient accuracy. Preference
   optimization here buys a controllable family — a surface, a selection rule, and
   routing plus calibrated abstention that a single fine-tuned arm does not expose —
   not a dominating operating point.
@@ -205,9 +209,9 @@ than the headline numbers:
   0.085 against 0.492) because the vocabulary is English-dominated (62.2% pure
   ASCII, 16.9% with any Han character), and **Vietnamese abstention is at chance**
   (AUROC 0.531 ± 0.007) on 111 impossible items out of 286.
-* **The end-to-end routing is single-run** and the abstention head overfits
-  (train-to-test AUROC gap 0.09); effects below the seed standard deviation are not
-  called significant anywhere in the paper.
+* **The end-to-end routing is single-run** and the abstention head overfits (train
+  AUROC 0.764 falls to 0.673 on validation and 0.658 on test); effects below the seed
+  standard deviation are not called significant anywhere in the paper.
 
 ## Citation
 
