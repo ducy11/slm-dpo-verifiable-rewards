@@ -45,11 +45,19 @@ matched ablation arms differ in the mechanism and in nothing else.
 
 ### 2. Deterministic grounded verifier — offline, CPU only
 
-`R(y | x) = 0.4·S(y | x) + 0.6·{FactCover(y | x) if answerable, Grounded(y | x) if impossible}`
-with `x = (c, q)` the (context, question) pair and `S(y | x) = 1` when the gold span or an
-alias occurs in `y`. The score is computed from the passage and the gold span by string
-rules only: no retriever, no LLM judge, no learned scorer (0.39 ms per extraction, 0.08 ms
-per candidate). It is
+With $x = (c, q)$ the (context, question) pair and $S(y \mid x) = 1$ when the gold span or
+an alias occurs in $y$, the scorer is a two-branch rule:
+
+```math
+R(y \mid x) = 0.4\,S(y \mid x) + 0.6 \cdot
+\begin{cases}
+\mathrm{FactCover}(y \mid x), & \text{answerable},\\
+\mathrm{Grounded}(y \mid x), & \text{impossible},
+\end{cases}
+```
+
+The score is computed from the passage and the gold span by string rules only: no retriever,
+no LLM judge, no learned scorer (0.39 ms per extraction, 0.08 ms per candidate). It is
 **reference-guided and therefore an oracle-style upper bound inside a controlled
 benchmark**, not an open-domain fact checker, and it is **never queried at
 inference** — it only decides which pairs survive construction. The paper reports a
