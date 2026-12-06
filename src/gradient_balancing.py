@@ -1,8 +1,6 @@
 """
 Dynamic gradient balancing between the margin-DPO loss and the NLL anchor.
 
-The problem this solves
------------------------
 ``src/vr_dpo_trainer.py`` combined the two objectives with a fixed scalar::
 
     weighted = weighted + policy_nll_loss * self.args.rpo_alpha
