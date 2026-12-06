@@ -1,8 +1,6 @@
 """
 Language-balanced batching and per-language loss scaling.
 
-Why this module exists
-----------------------
 The combined VR-DPO set mixes Vietnamese, English and Chinese, but the baseline
 trained on it with a uniform sampler and a uniform loss. English (SQuAD) is the
 largest and easiest split, so its gradient dominates: a batch is whatever the
