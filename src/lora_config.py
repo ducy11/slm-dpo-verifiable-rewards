@@ -1,8 +1,6 @@
 """
 Config-driven LoRA capacity, incl. per-language (LoRA-MoE) adapters.
 
-Why this module exists
-----------------------
 Both training entry points hard-coded the adapter::
 
     LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,
