@@ -1,7 +1,7 @@
 {
   "name": "chat-demo",
   "version": "0.1.4",
-  "description": "基于 DeepSeek API 的静态聊天示例。",
+  "description": "A demo of ChatGPT with Rspack",
   "license": "MIT",
   "private": true,
   "type": "module",
